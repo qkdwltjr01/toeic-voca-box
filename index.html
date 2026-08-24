@@ -1371,7 +1371,8 @@ S.checks = S.checks || {};
   const ids = Object.keys(S.custom);
   if (ids.length && (+S.seqV || 0) < 2) {
     ids.forEach((id, i) => { S.custom[id].seq = i + 1; });
-    writeLocal();
+    S.seqV = 2;
+    writeLocal();          // 판 번호까지 같이 저장해야 다음에 다시 매기지 않는다
   }
   S.seqV = 2;
   seqLast = ids.reduce((m, id) => Math.max(m, +S.custom[id].seq || 0), 0);
