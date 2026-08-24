@@ -604,6 +604,55 @@ button { font: inherit; color: inherit; }
 .chip b { color: var(--text); font-weight: 620; }
 .chip .p { font-size: 10.5px; color: var(--accent); font-weight: 700; margin-right: 4px; }
 
+/* ○△✕ 회독 표시 — 1회독 때 찍어두면 2·3회독이 이 표시로 좁혀진다 */
+.mkrow { display: flex; gap: 9px; width: 100%; }
+.mkbtn {
+  flex: 1;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  padding: 11px 8px 9px;
+  cursor: pointer;
+  box-shadow: var(--shadow-2);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform .1s, filter .15s;
+}
+.mkbtn:active { transform: scale(.985); }
+.mkbtn .s { font-size: 20px; line-height: 1.15; font-weight: 700; }
+.mkbtn .l { font-size: 11.5px; font-weight: 640; opacity: .85; }
+.mkbtn .kbd { font-size: 9.5px; font-weight: 700; opacity: .55; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+.mkbtn.m-o { color: var(--ok);     border-color: var(--ok-line);     background: var(--ok-wash); }
+.mkbtn.m-t { color: var(--accent); border-color: var(--accent-line); background: var(--accent-wash); }
+.mkbtn.m-x { color: var(--bad);    border-color: var(--bad-line);    background: var(--bad-wash); }
+
+/* 목록에 붙는 작은 표시 */
+.mk-tag {
+  font-size: 12px; font-weight: 700; line-height: 1.4;
+  border-radius: 99px; padding: 2px 8px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.mk-tag.m-o { color: var(--ok);     border-color: var(--ok-line);     background: var(--ok-wash); }
+.mk-tag.m-t { color: var(--accent); border-color: var(--accent-line); background: var(--accent-wash); }
+.mk-tag.m-x { color: var(--bad);    border-color: var(--bad-line);    background: var(--bad-wash); }
+.mk-tag.is-old { opacity: .5; }
+.box-cell[data-mk="o"] { background: var(--ok-wash); border-color: var(--ok-line); }
+.box-cell[data-mk="o"] .bn { color: var(--ok); }
+.box-cell[data-mk="t"] { background: var(--accent-wash); border-color: var(--accent-line); }
+.box-cell[data-mk="t"] .bn { color: var(--accent); }
+.box-cell[data-mk="x"] { background: var(--bad-wash); border-color: var(--bad-line); }
+.box-cell[data-mk="x"] .bn { color: var(--bad); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn {
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 99px; padding: 7px 13px; cursor: pointer;
+  font-size: 12.5px; font-weight: 620; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.chip-btn:hover { border-color: var(--accent-line); }
+.chip-btn[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
+
 /* grading bar (thumb zone) */
 .gradebar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
@@ -682,6 +731,21 @@ button { font: inherit; color: inherit; }
 .item-x { font-size: 11.5px; color: var(--bad); font-weight: 650; font-variant-numeric: tabular-nums; }
 .item.is-open { cursor: default; }
 .item-detail { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+
+/* 내 단어 안의 챕터 구분. 출처(경선식) 아래 한 단계 더 들어간다. */
+.ch-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 2px 0;
+}
+.ch-name { font-size: 12.5px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.ch-n { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ch-go {
+  margin-left: auto;
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 99px; padding: 4px 11px; cursor: pointer;
+  font-size: 11.5px; font-weight: 640; color: var(--text-2);
+}
+.ch-go:hover { border-color: var(--accent-line); color: var(--accent); }
 
 .empty {
   text-align: center; padding: 60px 20px; color: var(--text-3);
@@ -911,7 +975,8 @@ function buildIndex() {
   const byId = {};
   WORDS.forEach(w => { w.id = w.word.toLowerCase(); byId[w.id] = w; });
 
-  Object.keys(S.custom || {}).sort().forEach(id => {
+  // 알파벳 순이 아니라 등록 순서로 넣는다 — 이 순서가 곧 새 단어 큐의 순서다
+  customOrder().forEach(id => {
     const c = S.custom[id];
     const hit = byId[id];
     if (hit) {
@@ -921,6 +986,7 @@ function buildIndex() {
         if (!seen.has(m.pos + "|" + m.ko)) { hit.means.push(m); seen.add(m.pos + "|" + m.ko); }
       });
       if (c.ex && c.ex.length) hit.ex = hit.ex.concat(c.ex);
+      if (c.ch) hit.ch = c.ch;
       if (!hit.marks.includes(c.src)) hit.marks.push(c.src);
     } else {
       const w = Object.assign({}, c, { id, rank: -1, marks: [c.src], custom: true });
@@ -952,6 +1018,72 @@ function buildIndex() {
 
 function customCount(src) {
   return Object.values(S.custom || {}).filter(c => !src || c.src === src).length;
+}
+
+/* ---- 등록 순서 -------------------------------------------------------------
+   내 단어는 등록한 순서대로 놓는다. 경선식은 CH 1부터 차례로 넣게 되므로 등록 순서가
+   곧 챕터 순서이고, 새 단어 큐도 이 순서로 나간다. 알파벳 순으로 내보내면 오늘 외운
+   CH 12가 흩어져서 책 진도와 어긋난다.
+
+   seq는 처음 등록할 때의 시각(ms)이다. 수정해도 바뀌지 않는다 — 뜻 하나 고쳤다고
+   단어가 목록 맨 뒤로 밀려나면 안 되기 때문이다. 같은 밀리초에 여러 개를 저장하는
+   붙여넣기에서도 순서가 뭉개지지 않도록 1씩 밀어 올린다. */
+let seqLast = 0;
+function nextSeq() { const t = Math.max(Date.now(), seqLast + 1); seqLast = t; return t; }
+
+/* 챕터 순서: 숫자 챕터 → 글자 챕터 → 챕터 없음. 숫자는 숫자로 비교한다(CH 2가 CH 10보다 앞).
+   챕터 없는 단어를 뒤로 보내는 이유는, 그게 아직 정리 안 한 나머지이기 때문이다. */
+function chCmp(a, b) {
+  const A = String(a || "").trim(), B = String(b || "").trim();
+  if (A === B) return 0;
+  if (!A) return 1;
+  if (!B) return -1;
+  const na = /^\d+$/.test(A), nb = /^\d+$/.test(B);
+  if (na && nb) return +A - +B;
+  if (na !== nb) return na ? -1 : 1;
+  return A.localeCompare(B);
+}
+
+/* 출처 → 챕터 → 등록 순서.
+
+   챕터를 적어 뒀으면 챕터가 순서를 정한다. 등록은 여기저기서 했어도 책은 CH 1부터
+   보기 때문이고, 덕분에 이미 등록해 둔 단어도 챕터만 채워 넣으면 순서가 제자리를 찾는다.
+   챕터가 없으면 등록한 순서(seq)를 쓴다. */
+function customOrder() {
+  const c = S.custom || {};
+  const srcSeq = {};                 // 출처마다 가장 먼저 등록한 시각
+  Object.keys(c).forEach(id => {
+    const s = c[id].src || "";
+    const q = +c[id].seq || 0;
+    if (srcSeq[s] == null || q < srcSeq[s]) srcSeq[s] = q;
+  });
+  return Object.keys(c).sort((a, b) => {
+    const A = c[a], B = c[b];
+    const d = (srcSeq[A.src || ""] || 0) - (srcSeq[B.src || ""] || 0);
+    if (d) return d;
+    const ch = chCmp(A.ch, B.ch);
+    if (ch) return ch;
+    return ((+A.seq || 0) - (+B.seq || 0)) || a.localeCompare(b);
+  });
+}
+
+/* 챕터 표기. 숫자만 적었으면 "CH 12"로, 아니면 적은 그대로. */
+function chLabel(ch) {
+  const s = String(ch || "").trim();
+  if (!s) return "챕터 없음";
+  return /^\d+$/.test(s) ? "CH " + s : s;
+}
+
+/* 이미 등록 순서대로 정렬된 id 목록을 챕터별로 묶는다. 챕터가 처음 나온 순서를
+   그대로 쓰므로 CH 1 → CH 2 … 순이 된다. */
+function chGroups(ids) {
+  const order = [], byCh = {};
+  ids.forEach(id => {
+    const ch = String(S.custom[id].ch || "").trim();
+    if (!byCh[ch]) { byCh[ch] = []; order.push(ch); }
+    byCh[ch].push(id);
+  });
+  return order.map(ch => ({ ch, ids: byCh[ch] }));
 }
 
 /* 뜻 입력을 줄 단위로 읽는다. 한 단어가 품사마다 다른 뜻을 갖는 경우가 흔해서
@@ -999,24 +1131,28 @@ function parseMeans(text, defPos) {
 }
 
 /* 내 단어 저장. 이미 있는 단어면 덮어쓴다(수정과 같은 경로). */
-function saveCustom({ word, pos, ko, mn, src, ex, means: meanList }) {
+function saveCustom({ word, pos, ko, mn, src, ex, means: meanList, ch }) {
   const id = (word || "").trim().toLowerCase();
   if (!id) return null;
   // 폼은 뜻 배열을 그대로 넘기고, 붙여넣기 모드는 문자열 한 줄을 넘긴다
   const means = meanList ? normMeans(meanList) : parseMeans(ko, pos);
   if (!means.length) return null;
   const source = (src || "내 단어").trim() || "내 단어";
+  const chap = String(ch == null ? ((S.custom[id] && S.custom[id].ch) || "") : ch).trim();
   S.custom[id] = {
     word: word.trim(),
     means,
     mn: (mn || "").trim(),
     ex: ex || [],
     src: source,
+    ch: chap,
+    seq: (S.custom[id] && +S.custom[id].seq) || nextSeq(),
     added: (S.custom[id] && S.custom[id].added) || dayKey(),
     ts: Date.now(),
   };
   delete S.tomb[id];          // 지웠다가 다시 등록하면 묘비를 걷어낸다
   S.settings.lastSrc = source;
+  S.settings.lastCh = chap;
   if (!S.settings.sources.includes(source)) S.settings.sources.push(source);
   saveState();
   buildIndex();
@@ -1025,6 +1161,7 @@ function saveCustom({ word, pos, ko, mn, src, ex, means: meanList }) {
 
 function deleteCustom(id) {
   delete S.custom[id];
+  delete S.checks[id];
   S.tomb[id] = Date.now();    // 다른 기기에서 동기화될 때 되살아나지 않도록
   saveState();
   buildIndex();
@@ -1038,12 +1175,29 @@ function deleteCustom(id) {
      abandon / 버리다 / 어? 밴에 던져!      (슬래시)
      abandon<탭>버리다<탭>어? 밴에 던져!     (엑셀·표 복사)
      abandon 버리다                         (첫 한글에서 자동으로 끊음)
-   앞에 붙은 "12." 같은 번호는 떼어낸다. */
-function parseBulk(text) {
+   앞에 붙은 "12." 같은 번호는 떼어낸다.
+
+   마지막 칸이 ○ △ ✕ 하나뿐이면 회독 표시로 읽는다 — 종이나 txt에
+   `단어 / 뜻 / 연상 / ✕` 네 칸으로 쳐 둔 걸 그대로 밀어 넣기 위해서다.
+
+   `CH 12` `12장` `[CH 12]` 처럼 번호만 있는 줄은 챕터 머리줄로 읽고, 그 아래 단어들이
+   그 챕터에 들어간다. 90챕터를 한 번에 붙여넣어도 챕터가 살아 있게 하려는 것이다. */
+const CH_HEAD_RE = /^[\[(#]?\s*(?:ch(?:apter)?\s*\.?\s*)?(\d{1,3})\s*(?:장|과|챕터)?\s*[\])]?$/i;
+const CHECK_SYM = {
+  "○": "o", "◯": "o", "O": "o", "o": "o", "0": "o", "ㅇ": "o",
+  "△": "t", "▲": "t", "^": "t", "ㅅ": "t",
+  "✕": "x", "✖": "x", "×": "x", "X": "x", "x": "x", "ㅌ": "x",
+};
+function parseBulk(text, defCh) {
   const rows = [], bad = [];
+  let ch = String(defCh || "").trim();
+  const chs = [];
   (text || "").split(/\r?\n/).forEach(raw => {
     const line = raw.trim();
     if (!line) return;
+
+    const head = line.match(CH_HEAD_RE);
+    if (head) { ch = head[1]; if (!chs.includes(ch)) chs.push(ch); return; }
 
     let parts;
     if (line.includes("\t")) parts = line.split("\t");
@@ -1053,6 +1207,8 @@ function parseBulk(text) {
       parts = m ? [m[1], m[2]] : [line];
     }
     parts = parts.map(p => p.trim());
+    let mk = "";
+    if (parts.length >= 3 && CHECK_SYM[parts[parts.length - 1]]) mk = CHECK_SYM[parts.pop()];
     if (parts.length > 3) parts = [parts[0], parts[1], parts.slice(2).join(" / ")];
 
     const word = (parts[0] || "").replace(/^\d+\s*[.)\-]?\s*/, "").trim();
@@ -1060,9 +1216,9 @@ function parseBulk(text) {
     const mn = (parts[2] || "").trim();
 
     if (!word || !ko || !/^[A-Za-z][A-Za-z '\-]*$/.test(word)) { bad.push(line); return; }
-    rows.push({ word, ko, mn });
+    rows.push({ word, ko, mn, mk, ch });
   });
-  return { rows, bad };
+  return { rows, bad, chs };
 }
 
 function exportBackup() {
@@ -1083,6 +1239,7 @@ function importBackup(text, mode) {
     S = Object.assign(defaultState(), data);
   } else {
     S.custom = Object.assign({}, data.custom || {}, S.custom);
+    S.checks = Object.assign({}, data.checks || {}, S.checks);
     Object.keys(data.cards || {}).forEach(k => { if (!S.cards[k]) S.cards[k] = data.cards[k]; });
   }
   S.settings = Object.assign(defaultState().settings, S.settings || {});
@@ -1168,14 +1325,20 @@ function defaultState() {
       ranks: CORE_RANKS.length ? CORE_RANKS : ALL_RANKS,
       sources: [],             // 켜져 있는 내 단어장 이름들
       lastSrc: "경선식",        // 단어 추가 폼의 기본 출처
+      lastCh: "",              // 단어 추가 폼의 기본 챕터 (이어 넣을 때 유지된다)
       mode: "auto",
-      autoSpeak: true
+      autoSpeak: true,
+      checkOn: true,           // ○△✕ 회독 표시를 쓸지
+      round: 1                 // 지금 몇 회독인지
     },
     cards: {},                 // id -> { box, due, right, wrong, first, ts }
-    custom: {},                // id -> { word, means[], mn, ex[], src, added, ts }
+    custom: {},                // id -> { word, means[], mn, ex[], src, ch, seq, added, ts }
+    checks: {},                // id -> { m: "o"|"t"|"x", r: 회독, ts }  ← ○△✕ 표시
     log: {},                   // dayKey -> { new, rev, right, wrong }
     tomb: {},                  // 지운 내 단어의 묘비. id -> 지운 시각(ms). 동기화 때 부활을 막는다
     lastOpen: dayKey(),
+    seqV: 2,                   // 등록 순서(seq)를 매긴 방식의 판 번호. settings 밖에 둬야
+                               // 기본값 채우기(Object.assign)에 지워지지 않는다
     updatedAt: 0               // 이 기기가 마지막으로 손댄 시각(ms)
   };
 }
@@ -1187,6 +1350,22 @@ S.cards = S.cards || {};
 S.custom = S.custom || {};
 S.log = S.log || {};
 S.tomb = S.tomb || {};
+S.checks = S.checks || {};
+
+/* 등록 순서(seq)가 없던 시절에 넣은 단어들에 순서를 매긴다.
+
+   순서는 `S.custom` 의 키 순서에서 가져온다. 저장할 때마다 새 id를 객체에 덧붙였으므로
+   그 키 순서가 곧 등록한 순서이고, JSON으로 저장했다 읽어도 그대로 남는다.
+   등록일(added)은 날짜뿐이라 같은 날 넣은 130개를 못 가른다 — 그래서 쓰지 않는다. */
+(function fillSeq() {
+  const ids = Object.keys(S.custom);
+  if (ids.length && (+S.seqV || 0) < 2) {
+    ids.forEach((id, i) => { S.custom[id].seq = i + 1; });
+    writeLocal();
+  }
+  S.seqV = 2;
+  seqLast = ids.reduce((m, id) => Math.max(m, +S.custom[id].seq || 0), 0);
+})();
 
 buildIndex();
 // 새로 생긴 출처는 기본으로 켜둔다
@@ -1287,27 +1466,100 @@ function stats() {
 
 /* ============================================================================
    6. GRADING
+   ----------------------------------------------------------------------------
+   채점 결과는 ○(확실) · △(애매) · ✕(모름) 세 가지다. 예전의 맞음/틀림(true/false)은
+   각각 ○/✕로 들어온다.
+
+     ○ : 한 단계 위로. 처음 본 단어를 바로 맞히면 2단계로 건너뛴다.
+     △ : 단계는 그대로 두고 내일 다시 낸다. 1단계로 내리면 아는 것까지 처음부터
+          다시 시키고, 한 단계 올리면 일주일 뒤에나 돌아와 그새 잊는다.
+     ✕ : 1단계로.
    ============================================================================ */
-function grade(word, correct) {
+function grade(word, res) {
+  const m = res === true ? "o" : res === false ? "x" : res;
   const t = dayKey();
   const c = S.cards[word.id] || { box: 0, due: t, right: 0, wrong: 0, first: t };
   const wasNew = !S.cards[word.id];
-  if (correct) {
+  if (m === "o") {
     // 처음 본 단어를 바로 맞혔다 = 이미 아는 단어. 1단계(내일)에 묶어두면
     // 아는 단어가 매일 복습 자리를 잡아먹으므로 2단계(3일 뒤)로 건너뛴다.
     c.box = wasNew ? 2 : Math.min(MAX_BOX, c.box + 1);
     c.right++;
-  } else { c.box = 1; c.wrong++; }
-  c.due = addDays(t, boxDays()[c.box]);
+    c.due = addDays(t, boxDays()[c.box]);
+  } else if (m === "t") {
+    c.box = Math.max(1, c.box);
+    c.right++;
+    c.due = addDays(t, boxDays()[1]);
+  } else {
+    c.box = 1; c.wrong++;
+    c.due = addDays(t, boxDays()[1]);
+  }
   c.ts = Date.now();          // 기기 간 병합에서 어느 쪽이 최신인지 가리는 기준
   S.cards[word.id] = c;
 
   const L = todayLog();
   // 하루 한도는 기본 단어장에만 걸리므로 내 단어는 따로 센다
   if (wasNew) { if (word.marks && word.marks.length) L.mine++; else L.new++; } else L.rev++;
-  if (correct) L.right++; else L.wrong++;
+  if (m === "x") L.wrong++; else L.right++;
   saveState();
   return c;
+}
+
+/* ============================================================================
+   6b. ○△✕ 회독 표시
+   ----------------------------------------------------------------------------
+   경선식 방식 그대로. 1회독 때 단어마다 ○(확실)·△(애매)·✕(모름)을 찍어두면
+   2회독은 다시 외우는 게 아니라 채점만 하면 되고, 3회독은 ✕·△만 돌면 된다.
+   찍지 않으면 2·3회독이 그냥 1회독 세 번이 되어 시간만 세 배로 든다.
+
+   표시에는 몇 회독 때 찍었는지(r)가 같이 남는다. 회독을 넘겨도 지난 표시를
+   지우지 않는다 — 3회독에서 무엇을 볼지 고르는 근거가 바로 그 지난 표시다.
+   ============================================================================ */
+const CHECK_META = {
+  o: { sym: "○", label: "확실", cls: "m-o" },
+  t: { sym: "△", label: "애매", cls: "m-t" },
+  x: { sym: "✕", label: "모름", cls: "m-x" },
+};
+const CHECK_ORDER = ["o", "t", "x"];
+
+function checkOn() { return S.settings.checkOn !== false; }
+function curRound() { return Math.max(1, +S.settings.round || 1); }
+
+/* 가장 최근에 찍은 표시. 회독과 무관하다 — ✕ 필터가 보는 값. */
+function lastCheck(id) {
+  const c = S.checks[id];
+  return (c && CHECK_META[c.m]) ? c.m : "";
+}
+function checkRound(id) { const c = S.checks[id]; return c ? Math.max(1, +c.r || 1) : 0; }
+/* 이번 회독에 찍은 표시. 안 찍었으면 빈 문자열 — 회독 진행률이 보는 값. */
+function thisCheck(id) { return checkRound(id) >= curRound() ? lastCheck(id) : ""; }
+
+function setCheck(id, m) {
+  if (!CHECK_META[m]) return;
+  S.checks[id] = { m, r: curRound(), ts: Date.now() };
+  saveState();
+}
+
+function checkStats() {
+  const act = activeWords();
+  const s = { total: act.length, o: 0, t: 0, x: 0, none: 0, lastO: 0, lastT: 0, lastX: 0 };
+  act.forEach(w => {
+    const m = thisCheck(w.id);
+    if (m) s[m]++; else s.none++;
+    const l = lastCheck(w.id);
+    if (l) s["last" + l.toUpperCase()]++;
+  });
+  return s;
+}
+
+/* 노트 화면의 필터. '미표시'만 이번 회독 기준이고 나머지는 마지막 표시 기준이다 —
+   3회독을 시작하면 이번 회독 표시는 전부 비지만, 걸러낼 대상은 지난 회독의 ✕·△다. */
+function checkList(f) {
+  const act = activeWords();
+  if (f === "all")  return act;
+  if (f === "none") return act.filter(w => !thisCheck(w.id));
+  if (f === "xt")   return act.filter(w => { const m = lastCheck(w.id); return m === "x" || m === "t"; });
+  return act.filter(w => lastCheck(w.id) === f);
 }
 
 /* ============================================================================
@@ -1379,9 +1631,11 @@ function render() {
   else if (view === "wrong") app.innerHTML = viewWrong();
   else if (view === "browse") app.innerHTML = viewBrowse();
   else if (view === "my") app.innerHTML = viewMy();
+  else if (view === "checks") app.innerHTML = viewChecks();
   if (sheet === "settings") app.insertAdjacentHTML("beforeend", viewSettings());
   else if (sheet === "add") app.insertAdjacentHTML("beforeend", viewAdd());
   else if (sheet === "bulk") app.insertAdjacentHTML("beforeend", viewBulk());
+  else if (sheet === "chap") app.insertAdjacentHTML("beforeend", viewChap());
   if (view === "study") window.scrollTo(0, 0); else window.scrollTo(0, Math.min(y, document.body.scrollHeight));
   afterRender();
 }
@@ -1464,6 +1718,8 @@ function viewDash() {
       </div>
     </div>
 
+    ${checkOn() ? roundCard() : ""}
+
     <div class="boxes">
       <div class="boxes-head"><h2>단어 상자</h2><span class="eyebrow">복습 간격</span></div>
       <div class="box-row">
@@ -1503,6 +1759,37 @@ function viewDash() {
       ${q === 0 ? "오늘 할 분량 끝났습니다 👏" : `${ICON.play} 학습 시작 <span class="cnt num">${Math.min(q, chunkSize())}</span>`}
     </button>
   </div></div>`;
+}
+
+/* 회독 진행률. 1회독에 ○△✕를 찍어두는 것이 2·3회독 설계 전체를 떠받치므로
+   "몇 개 남았는지"를 대시보드에 상시로 띄운다. 안 찍고 넘어가면 여기서 바로 보인다. */
+function roundCard() {
+  const r = curRound();
+  const c = checkStats();
+  const done = c.o + c.t + c.x;
+  const pct = c.total ? (done / c.total) * 100 : 0;
+  return `
+  <div class="boxes">
+    <div class="boxes-head">
+      <h2>${r}회독 · ○△✕ 표시</h2>
+      <span class="eyebrow">${done} / ${c.total}</span>
+    </div>
+    <div class="box-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="box-cell" data-mk="o"><span class="bn num">${c.o}</span><span class="bl">○ 확실</span></div>
+      <div class="box-cell" data-mk="t"><span class="bn num">${c.t}</span><span class="bl">△ 애매</span></div>
+      <div class="box-cell" data-mk="x"><span class="bn num">${c.x}</span><span class="bl">✕ 모름</span></div>
+      <div class="box-cell"><span class="bn num">${c.none}</span><span class="bl">미표시</span></div>
+    </div>
+    <div class="rail"><div class="rail-fill" style="width:${pct}%"></div></div>
+    ${r === 1 && done === 0 ? `<span class="field-d">답을 본 뒤 <b>○ △ ✕</b> 중 하나를 누르면 표시되고 다음 단어로 넘어갑니다.</span>` : ""}
+    ${c.none === 0 && c.total ? `<span class="field-d"><b>${r}회독 표시를 다 찍었습니다.</b>
+      다음 회독을 시작하면 ${r + 1}회독 표시를 새로 받습니다. 지금 표시는 그대로 남습니다.</span>` : ""}
+    <div class="link-row">
+      <button class="link-btn" data-act="checks">○△✕ 노트
+        ${c.lastX ? `<span class="pill num">✕ ${c.lastX}</span>` : ""}</button>
+      <button class="link-btn" data-act="roundNext">${r + 1}회독 시작</button>
+    </div>
+  </div>`;
 }
 
 /* 지금 켜져 있는 순위 구간을 "1–600" 같은 한 줄로. 범위가 조용히 바뀌면
@@ -1573,6 +1860,7 @@ function startSession(list, label) {
     queue: q,
     i: 0,
     right: 0, wrong: 0,
+    checks: { o: 0, t: 0, x: 0 },
     revealed: false,
     lastCorrect: null,
     lastCard: null,
@@ -1664,6 +1952,29 @@ function regrade() {
   render();
 }
 
+/* 답을 본 뒤 누르는 ○△✕. 표시를 남기고, 그 표시대로 채점을 다시 하고, 다음 단어로 넘어간다.
+   ○/✕는 곧 맞음/틀림이라 "사실 몰랐어요"(정정)를 겸한다 — 버튼을 두 벌 두지 않는 이유다. */
+function applyCheck(m) {
+  if (!session || !session.revealed || !CHECK_META[m]) return;
+  const w = session.queue[session.i].w;
+
+  // 직전 채점 취소
+  if (session.prevCard) S.cards[w.id] = session.prevCard; else delete S.cards[w.id];
+  S.log[dayKey()] = session.prevLog;
+  if (session.lastCorrect) session.right--; else session.wrong--;
+
+  // 이번 표시대로 다시 채점
+  session.prevCard = S.cards[w.id] ? Object.assign({}, S.cards[w.id]) : null;
+  session.prevLog = Object.assign({}, todayLog());
+  session.lastCard = grade(w, m);
+  session.lastCorrect = m !== "x";
+  if (m === "x") session.wrong++; else session.right++;
+  session.checks[m]++;
+
+  setCheck(w.id, m);
+  next();
+}
+
 function next() {
   session.i++;
   if (session.i >= session.queue.length) { go("summary"); return; }
@@ -1702,6 +2013,9 @@ function viewStudy() {
         <div class="card-meta">
           <span class="tag ${e.isNew ? "is-new" : ""}">${e.isNew ? "새 단어" : modeLabel(M)}</span>
           <span class="spacer"></span>
+          ${checkOn() && lastCheck(w.id) && checkRound(w.id) < curRound()
+            ? `<span class="mk-tag ${CHECK_META[lastCheck(w.id)].cls} is-old" title="${checkRound(w.id)}회독 표시">${CHECK_META[lastCheck(w.id)].sym} ${checkRound(w.id)}회독</span>`
+            : ""}
           <span class="stepper" title="단어 상자 ${box}단계">
             ${[1,2,3,4,5].map(n => `<span class="step ${n <= box ? "on" : ""}"></span>`).join("")}
           </span>
@@ -1796,9 +2110,11 @@ function revealPanel(w) {
       <span class="next-at">${nextTxt}</span>
     </div>
 
+    ${checkNote(w)}
+
     ${w.mn ? `
     <div class="rv-sec rv-mn">
-      <span class="rv-label">연상 암기${w.marks.length ? " · " + esc(w.marks.join(", ")) : ""}</span>
+      <span class="rv-label">연상 암기${w.marks.length ? " · " + esc(w.marks.join(", ")) : ""}${w.ch ? " " + esc(chLabel(w.ch)) : ""}</span>
       <p class="mn-text">${esc(w.mn)}</p>
     </div>` : ""}
 
@@ -1837,7 +2153,33 @@ function revealPanel(w) {
   </div>`;
 }
 
+/* 회독 표시 안내. 매 단어마다 같은 문장을 되풀이하면 금세 읽지 않는 배경이 되므로,
+   지난 회독 표시가 있으면 그것만 보여주고 안내 문장은 세션의 첫 단어에서만 띄운다. */
+function checkNote(w) {
+  if (!checkOn()) return "";
+  const had = lastCheck(w.id) && checkRound(w.id) < curRound();
+  const first = (session.checks.o + session.checks.t + session.checks.x) === 0;
+  if (!had && !first) return "";
+  return `
+  <div class="rv-sec">
+    <span class="rv-label">${curRound()}회독 표시</span>
+    <p class="rv-ex-ko">${had
+      ? `지난 ${checkRound(w.id)}회독에는 <b>${CHECK_META[lastCheck(w.id)].sym} ${CHECK_META[lastCheck(w.id)].label}</b>였습니다. 이번에는 어떤가요?`
+      : `아래 <b>○ 확실 · △ 애매 · ✕ 모름</b> 중 하나를 누르면 표시하고 다음 단어로 넘어갑니다.
+         찍어두면 다음 회독에서 ✕·△만 골라 볼 수 있습니다.`}</p>
+  </div>`;
+}
+
 function gradeButtons() {
+  if (session.revealed && checkOn()) {
+    // ○△✕ 자체가 채점이자 다음 버튼이다. 세 개 말고 다른 선택지를 두면 안 찍고 넘어가게 된다.
+    return `<div class="mkrow">${CHECK_ORDER.map((m, i) => {
+      const M = CHECK_META[m];
+      return `<button class="mkbtn ${M.cls}" data-check="${m}">
+        <span class="s">${M.sym}</span><span class="l">${M.label}</span><span class="kbd">${i + 1}</span>
+      </button>`;
+    }).join("")}</div>`;
+  }
   if (session.revealed) {
     const last = session.i === session.queue.length - 1;
     const flipLabel = session.lastCorrect
@@ -1879,7 +2221,17 @@ function viewSummary() {
       <div class="sum-cell bad"><span class="n num">${session.wrong}</span><span class="l">틀림</span></div>
       <div class="sum-cell"><span class="n num">${due}</span><span class="l">남은 분량</span></div>
     </div>
+    ${checkOn() && (session.checks.o + session.checks.t + session.checks.x) ? `
+    <div class="sum-grid">
+      <div class="sum-cell" style="border-color:var(--ok-line);background:var(--ok-wash)">
+        <span class="n num" style="color:var(--ok)">${session.checks.o}</span><span class="l">○ 확실</span></div>
+      <div class="sum-cell" style="border-color:var(--accent-line);background:var(--accent-wash)">
+        <span class="n num" style="color:var(--accent)">${session.checks.t}</span><span class="l">△ 애매</span></div>
+      <div class="sum-cell" style="border-color:var(--bad-line);background:var(--bad-wash)">
+        <span class="n num" style="color:var(--bad)">${session.checks.x}</span><span class="l">✕ 모름</span></div>
+    </div>` : ""}
     ${session.wrong ? `<button class="link-btn" data-act="redoWrong">틀린 ${session.wrong}개 바로 다시 풀기</button>` : ""}
+    ${checkOn() ? `<button class="link-btn" data-act="checks">○△✕ 노트 보기</button>` : ""}
     <button class="link-btn" data-act="wrong">오답 노트 보기</button>
   </div></div>
   <div class="startbar"><div class="startbar-in">
@@ -1910,21 +2262,79 @@ function listItem(w) {
       </div>` : ""}
     </div>
     <div class="item-side">
+      ${checkTag(w.id)}
       <span class="stepper">${[1,2,3,4,5].map(n => `<span class="step ${c && n <= c.box ? "on" : ""}"></span>`).join("")}</span>
       ${c && c.wrong ? `<span class="item-x">✕ ${c.wrong}</span>` : ""}
     </div>
   </div>`;
 }
 
+/* 목록에 붙는 ○△✕. 지난 회독에 찍은 표시는 흐리게 두고 몇 회독인지 같이 적는다 —
+   이번 회독에 아직 안 본 단어인지 한눈에 갈라야 하기 때문이다. */
+function checkTag(id) {
+  const m = lastCheck(id);
+  if (!checkOn() || !m) return "";
+  const old = checkRound(id) < curRound();
+  return `<span class="mk-tag ${CHECK_META[m].cls}${old ? " is-old" : ""}">${CHECK_META[m].sym}${old ? " " + checkRound(id) + "회독" : ""}</span>`;
+}
+
+/* ---- ○△✕ 노트 ---- */
+let checkFilter = "x";
+
+function viewChecks() {
+  const r = curRound();
+  const c = checkStats();
+  const list = checkList(checkFilter);
+  const CHIPS = [
+    { f: "x",    t: `✕ 모름`,     n: c.lastX },
+    { f: "t",    t: `△ 애매`,     n: c.lastT },
+    { f: "xt",   t: `✕·△만`,      n: c.lastX + c.lastT },
+    { f: "o",    t: `○ 확실`,     n: c.lastO },
+    { f: "none", t: `${r}회독 미표시`, n: c.none },
+    { f: "all",  t: `전체`,        n: c.total },
+  ];
+  const drillLabel = checkFilter === "none" ? `${r}회독 이어하기` : "이 목록만 학습";
+  return `
+  <div class="topbar"><div class="topbar-in">
+    <button class="icon-btn" data-act="home" aria-label="홈">${ICON.back}</button>
+    <div class="brand"><span class="brand-mark">○△✕ 노트</span><span class="brand-sub">${r}회독</span></div>
+  </div></div>
+
+  <div class="shell"><div class="list">
+    <div class="note" style="margin-bottom:2px">
+      <b>3회독은 ✕·△만 봅니다.</b> 회독마다 분량이 줄어드는 건 이 표시 덕분입니다.
+      <span class="field-d" style="display:block;margin-top:6px">✕·△·○는 <b>마지막으로 찍은 표시</b> 기준입니다.
+        미표시는 <b>이번 ${r}회독에 아직 안 찍은</b> 단어입니다.</span>
+    </div>
+    <div class="chip-row">
+      ${CHIPS.map(x => `<button class="chip-btn" data-cf="${x.f}" aria-pressed="${checkFilter === x.f}">${x.t} ${x.n}</button>`).join("")}
+    </div>
+    <div class="list-head"><h2>${(CHIPS.find(x => x.f === checkFilter) || {}).t}</h2><span class="c num">${list.length}개</span></div>
+    ${list.length ? list.map(listItem).join("") : `<div class="empty"><span class="big">○</span><p>해당하는 단어가 없습니다.</p></div>`}
+  </div></div>
+
+  ${list.length ? `<div class="startbar"><div class="startbar-in">
+    ${list.length > chunkSize() ? `<p class="start-note"><b class="num">${list.length}개</b> 중 ${chunkSize()}개씩 나눠서 냅니다</p>` : ""}
+    <button class="btn-primary" data-act="drillChecks">${ICON.play} ${drillLabel} <span class="cnt num">${Math.min(list.length, chunkSize())}</span></button>
+  </div></div>` : ""}`;
+}
+
 /* ---- 내 단어 (경선식 등 직접 등록한 단어) ---- */
 let editing = null;   // 수정 중인 id
 let bulkPreview = null;
 
+let chIndex = [];              // 챕터 머리줄의 "학습" 버튼이 가리키는 목록
+
 function viewMy() {
-  const ids = Object.keys(S.custom).sort((a, b) =>
-    (S.custom[b].added || "").localeCompare(S.custom[a].added || "") || a.localeCompare(b));
+  const ids = customOrder();   // 등록한 순서 = 경선식 챕터 순서
   const bySrc = {};
   ids.forEach(id => { (bySrc[S.custom[id].src] = bySrc[S.custom[id].src] || []).push(id); });
+  // 출처도 알파벳이 아니라 먼저 등록한 순서대로
+  const srcs = Object.keys(bySrc).sort((a, b) =>
+    (+S.custom[bySrc[a][0]].seq || 0) - (+S.custom[bySrc[b][0]].seq || 0));
+  chIndex = [];
+
+  const noCh = ids.filter(id => !String(S.custom[id].ch || "").trim());
 
   return `
   <div class="topbar"><div class="topbar-in">
@@ -1934,12 +2344,34 @@ function viewMy() {
   </div></div>
 
   <div class="shell"><div class="list">
-    ${ids.length ? Object.keys(bySrc).sort().map(src => `
-      <div class="list-head" style="margin-top:8px">
-        <h2>${esc(src)}</h2><span class="c num">${bySrc[src].length}개</span>
+    ${noCh.length ? `<div class="note">
+      챕터가 없는 단어가 <b>${noCh.length}개</b> 있습니다. 등록한 순서대로 몇 개씩 잘라서
+      한 번에 챕터를 매길 수 있습니다.
+      <div class="link-row" style="margin-top:8px">
+        <button class="sbtn" data-act="openChap">챕터 매기기</button>
       </div>
-      ${bySrc[src].map(id => myItem(id)).join("")}
-    `).join("") : `
+      <span class="field-d" style="display:block;margin-top:6px">챕터를 정확히 맞추려면,
+        <b>여러 개 붙여넣기</b>로 같은 단어를 <b>CH 머리줄과 함께</b> 다시 넣어도 됩니다.
+        철자가 같으면 새로 만들지 않고 챕터만 채우므로 진도는 그대로입니다.</span>
+    </div>` : ""}
+    ${ids.length ? srcs.map(src => {
+      const groups = chGroups(bySrc[src]);
+      // 챕터를 하나도 안 적었으면 머리줄을 만들지 않는다 — 없는 구분을 그리면 방해만 된다
+      const hasCh = groups.some(g => g.ch);
+      return `
+      <div class="list-head" style="margin-top:8px">
+        <h2>${esc(src)}</h2><span class="c num">${bySrc[src].length}개${hasCh ? ` · ${groups.length}챕터` : ""}</span>
+      </div>
+      ${groups.map(g => {
+        const k = chIndex.push({ src, ch: g.ch, ids: g.ids }) - 1;
+        return `${hasCh ? `<div class="ch-head">
+          <span class="ch-name">${esc(chLabel(g.ch))}</span>
+          <span class="ch-n">${g.ids.length}개</span>
+          <button class="ch-go" data-chgo="${k}">이 챕터만 학습</button>
+        </div>` : ""}
+        ${g.ids.map(id => myItem(id)).join("")}`;
+      }).join("")}`;
+    }).join("") : `
       <div class="empty">
         <span class="big">✎</span>
         <p>아직 등록한 단어가 없습니다.</p>
@@ -1966,7 +2398,10 @@ function myItem(id) {
       <span class="item-k" style="${open ? "white-space:normal" : ""}">${esc(c.means.map(m => m.ko).join(" / "))}</span>
       ${c.mn ? `<span class="mn-line ${open ? "" : "is-clip"}">${esc(c.mn)}</span>` : ""}
       ${open ? `<div class="item-detail">
-        ${inBase ? `<span class="chip">독종반 ${w.no}위 단어와 합쳐짐</span>` : ""}
+        ${c.ch || inBase ? `<div class="chips">
+          ${c.ch ? `<span class="chip"><b>${esc(chLabel(c.ch))}</b></span>` : ""}
+          ${inBase ? `<span class="chip">독종반 ${w.no}위 단어와 합쳐짐</span>` : ""}
+        </div>` : ""}
         <div class="link-row">
           <button class="sbtn" data-edit="${esc(id)}">수정</button>
           <button class="sbtn danger" data-del="${esc(id)}">삭제</button>
@@ -1974,6 +2409,7 @@ function myItem(id) {
       </div>` : ""}
     </div>
     <div class="item-side">
+      ${checkTag(id)}
       <span class="stepper">${[1,2,3,4,5].map(n => `<span class="step ${card && n <= card.box ? "on" : ""}"></span>`).join("")}</span>
       ${card && card.wrong ? `<span class="item-x">✕ ${card.wrong}</span>` : ""}
     </div>
@@ -2024,6 +2460,13 @@ function viewAdd() {
         <span class="field-d">같은 이름끼리 묶여서 설정에서 켜고 끌 수 있습니다.</span>
       </div>
 
+      <div class="field">
+        <label class="field-l" for="adCh">챕터 <span style="font-weight:400;color:var(--text-3)">(선택)</span></label>
+        <input type="text" id="adCh" inputmode="numeric" placeholder="12" value="${esc(addDraft.ch)}">
+        <span class="field-d">숫자만 적으면 <b>CH 12</b>로 묶입니다. 내 단어 목록이 챕터별로 나뉘고
+          챕터만 골라 학습할 수 있습니다. <b>저장하고 계속</b>으로 이어 넣으면 이 값이 그대로 남습니다.</span>
+      </div>
+
       <div id="adMsg">${lastSaved && !editing ? `<div class="note"><b>${esc(lastSaved)}</b> 저장됨 · 내 단어 ${customCount()}개</div>` : ""}</div>
 
       <div class="sheet-actions">
@@ -2045,7 +2488,10 @@ function viewBulk() {
 
       <div class="field">
         <span class="field-d">한 줄에 한 단어씩. 아래 형태를 모두 알아봅니다.</span>
-        <div class="fmt">abandon / 버리다 / 어? 밴에 던져!<br>abandon&#9;버리다&#9;어? 밴에 던져!<br>abandon 버리다</div>
+        <div class="fmt">abandon / 버리다 / 어? 밴에 던져!<br>abandon&#9;버리다&#9;어? 밴에 던져!<br>abandon 버리다<br>abandon / 버리다 / 어? 밴에 던져! / ✕</div>
+        <span class="field-d">맨 끝에 <b>○ △ ✕</b> 를 붙이면 그대로 ${curRound()}회독 표시로 들어갑니다.
+          <b>CH 12</b> · <b>12장</b> 처럼 번호만 있는 줄은 <b>챕터 머리줄</b>로 읽어서,
+          그 아래 단어들이 그 챕터에 들어갑니다. 90챕터를 한 번에 붙여넣어도 됩니다.</span>
         <textarea id="bkText" rows="9" placeholder="abandon / 버리다 / 어? 밴에 던져!&#10;abolish / 폐지하다 / 어! 볼리시? 없애버려!">${esc(p ? p.raw : "")}</textarea>
       </div>
 
@@ -2054,8 +2500,14 @@ function viewBulk() {
         <input type="text" id="bkSrc" value="${esc(p && p.src ? p.src : S.settings.lastSrc)}">
       </div>
 
+      <div class="field">
+        <label class="field-l" for="bkCh">챕터 <span style="font-weight:400;color:var(--text-3)">(선택)</span></label>
+        <input type="text" id="bkCh" inputmode="numeric" placeholder="12" value="${esc(p && p.ch != null ? p.ch : S.settings.lastCh)}">
+        <span class="field-d">붙여넣은 글에 챕터 머리줄이 없을 때 쓰는 값입니다. 머리줄이 나오면 그때부터 그쪽을 따릅니다.</span>
+      </div>
+
       ${p ? `<div class="${p.rows.length ? "note" : "warn"}">
-        <b>${p.rows.length}개</b>를 읽었습니다${p.bad.length ? ` · <b>${p.bad.length}줄</b>은 형태를 못 알아봤습니다` : ""}.
+        <b>${p.rows.length}개</b>를 읽었습니다${p.chs && p.chs.length ? ` · 챕터 <b>${p.chs.length}개</b>(${esc(p.chs.slice(0, 4).map(chLabel).join(", "))}${p.chs.length > 4 ? " …" : ""})` : ""}${p.rows.filter(r => r.mk).length ? ` · ○△✕ <b>${p.rows.filter(r => r.mk).length}개</b>` : ""}${p.bad.length ? ` · <b>${p.bad.length}줄</b>은 형태를 못 알아봤습니다` : ""}.
         ${p.rows.length ? `<br><span style="color:var(--text-3)">${p.rows.slice(0, 3).map(r => esc(r.word + " → " + r.ko)).join(" · ")}${p.rows.length > 3 ? " …" : ""}</span>` : ""}
         ${p.bad.length ? `<br><span style="color:var(--text-3)">건너뜀: ${p.bad.slice(0, 2).map(esc).join(" · ")}</span>` : ""}
       </div>` : ""}
@@ -2067,6 +2519,105 @@ function viewBulk() {
       </div>
     </div>
   </div>`;
+}
+
+/* ---- 챕터 매기기 ----
+   이미 등록해 둔 단어에는 챕터가 없다. 등록 순서는 남아 있으므로, 그 순서대로 몇 개씩
+   끊어 CH 번호를 매긴다. 경선식은 챕터당 단어 수가 들쭉날쭉해서 이걸로 딱 맞지는 않지만,
+   90챕터를 손으로 치는 것보다는 낫고 어긋난 챕터는 단어를 눌러 수정하면 된다. */
+let chapDraft = null;
+
+function chapTargets() {
+  const s = chapDraft;
+  return customOrder().filter(id =>
+    S.custom[id].src === s.src && (s.over || !String(S.custom[id].ch || "").trim()));
+}
+
+function viewChap() {
+  if (!chapDraft) initChapDraft();
+  const d = chapDraft;
+  const srcs = [...new Set(customOrder().map(id => S.custom[id].src))];
+  const ids = chapTargets();
+  const size = Math.max(1, Math.min(500, +d.size || 13));
+  const start = Math.max(1, +d.start || 1);
+  const chunks = Math.ceil(ids.length / size);
+  const preview = [];
+  for (let i = 0; i < Math.min(3, chunks); i++) {
+    const part = ids.slice(i * size, (i + 1) * size);
+    preview.push(`CH ${start + i} · ${esc(S.custom[part[0]].word)}${part.length > 1 ? " … " + esc(S.custom[part[part.length - 1]].word) : ""} (${part.length}개)`);
+  }
+
+  return `
+  <div class="sheet-back" data-act="closeSheet">
+    <div class="sheet" data-stop="1">
+      <div class="sheet-grab"></div>
+      <h2>챕터 매기기</h2>
+      <span class="field-d">등록한 순서대로 잘라서 챕터 번호를 매깁니다.
+        나중에 단어를 눌러 <b>수정</b>에서 하나씩 고칠 수 있습니다.</span>
+
+      ${srcs.length > 1 ? `
+      <div class="field">
+        <label class="field-l" for="chSrc">출처</label>
+        <select id="chSrc">
+          ${srcs.map(s => `<option value="${esc(s)}" ${s === d.src ? "selected" : ""}>${esc(s)} (${customCount(s)}개)</option>`).join("")}
+        </select>
+      </div>` : ""}
+
+      <div class="field">
+        <label class="field-l" for="chSize">한 챕터당 개수</label>
+        <input type="number" id="chSize" min="1" max="500" value="${size}">
+        <span class="field-d">경선식은 챕터당 13개 안팎입니다.</span>
+      </div>
+
+      <div class="field">
+        <label class="field-l" for="chStart">시작 챕터 번호</label>
+        <input type="number" id="chStart" min="1" max="999" value="${start}">
+      </div>
+
+      <div class="field">
+        <label class="field-l" for="chOver">이미 챕터가 있는 단어</label>
+        <select id="chOver">
+          <option value="0" ${!d.over ? "selected" : ""}>건드리지 않기</option>
+          <option value="1" ${d.over ? "selected" : ""}>덮어쓰기</option>
+        </select>
+      </div>
+
+      ${ids.length ? `<div class="note">
+        <b>${ids.length}개</b>를 <b>${chunks}챕터</b>로 나눕니다.
+        <span class="field-d" style="display:block;margin-top:6px">${preview.join("<br>")}${chunks > 3 ? "<br>…" : ""}</span>
+      </div>` : `<div class="warn">매길 단어가 없습니다.</div>`}
+
+      <div class="sheet-actions">
+        <button class="sbtn" data-act="closeSheet">취소</button>
+        <button class="sbtn primary" data-act="chapApply" ${ids.length ? "" : "disabled"}>
+          ${ids.length ? `${chunks}챕터로 매기기` : "매기기"}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function initChapDraft() {
+  const srcs = [...new Set(customOrder().map(id => S.custom[id].src))];
+  chapDraft = { src: srcs[0] || "", size: 13, start: 1, over: false };
+}
+
+function doChapApply() {
+  const d = chapDraft;
+  const ids = chapTargets();
+  if (!ids.length) return;
+  const size = Math.max(1, Math.min(500, +d.size || 13));
+  const start = Math.max(1, +d.start || 1);
+  const now = Date.now();
+  ids.forEach((id, i) => {
+    S.custom[id].ch = String(start + Math.floor(i / size));
+    S.custom[id].ts = now + i;      // 다른 기기와 합칠 때 이쪽이 최신이 되도록
+  });
+  saveState();
+  buildIndex();
+  chapDraft = null;
+  sheet = null;
+  openItem = null;
+  render();
 }
 
 function viewWrong() {
@@ -2153,6 +2704,22 @@ function viewSettings() {
       </div>` : ""}
 
       <div class="field">
+        <label class="field-l" for="setCheck">○△✕ 회독 표시 · 지금 ${curRound()}회독</label>
+        <select id="setCheck">
+          <option value="1" ${checkOn() ? "selected" : ""}>켜기</option>
+          <option value="0" ${!checkOn() ? "selected" : ""}>끄기</option>
+        </select>
+        <span class="field-d">답을 본 뒤 <b>○ 확실 · △ 애매 · ✕ 모름</b>을 찍습니다.
+          1회독에 찍어두면 2회독은 다시 외우지 않고 채점만, 3회독은 ✕·△만 돌면 됩니다.
+          안 찍으면 2·3회독이 1회독 세 번이 되어 시간만 세 배로 듭니다.
+          ${checkOn() ? `끄면 예전처럼 맞음/틀림으로만 채점하고, 찍어둔 표시는 그대로 남습니다.` : ""}</span>
+        ${checkOn() ? `<div class="link-row" style="margin-top:4px">
+          ${curRound() > 1 ? `<button class="sbtn" data-act="roundPrev">${curRound() - 1}회독으로 되돌리기</button>` : ""}
+          <button class="sbtn" data-act="roundNext">${curRound() + 1}회독 시작</button>
+        </div>` : ""}
+      </div>
+
+      <div class="field">
         <label class="field-l" for="setSpeak">문제 나올 때 자동 발음</label>
         <select id="setSpeak">
           <option value="1" ${S.settings.autoSpeak ? "selected" : ""}>켜기</option>
@@ -2190,6 +2757,7 @@ ${syncField()}
 
    병합 원칙 — 두 기기에서 각자 공부했을 수 있으므로 통째로 덮어쓰지 않는다:
      · 카드    : id마다 ts(마지막으로 채점한 시각)가 큰 쪽
+     · ○△✕    : id마다 ts가 큰 쪽. 회독 번호는 두 기기 중 큰 쪽
      · 내 단어 : id마다 ts가 큰 쪽. 단 묘비(tomb)가 더 최근이면 되살리지 않는다
      · 기록    : 같은 날짜는 항목별 최댓값 (합치면 재동기화마다 불어난다)
      · 설정    : 통째로 최근에 저장된 쪽
@@ -2290,6 +2858,13 @@ function mergeStates(A, B) {
     out.custom[id] = win;
   });
 
+  // ○△✕ 표시도 단어마다 최근에 찍은 쪽
+  out.checks = {};
+  new Set([...Object.keys(A.checks || {}), ...Object.keys(B.checks || {})]).forEach(id => {
+    const x = (A.checks || {})[id], y = (B.checks || {})[id];
+    out.checks[id] = !x ? y : !y ? x : ((+y.ts || 0) > (+x.ts || 0) ? y : x);
+  });
+
   out.log = {};
   new Set([...Object.keys(A.log || {}), ...Object.keys(B.log || {})]).forEach(d => {
     const x = (A.log || {})[d] || {}, y = (B.log || {})[d] || {};
@@ -2304,6 +2879,8 @@ function mergeStates(A, B) {
   });
 
   out.settings = Object.assign(defaultState().settings, newer.settings || {});
+  // 회독은 뒤로 가지 않는다 — 한쪽에서 3회독을 시작했으면 그게 맞다
+  out.settings.round = Math.max(1, +(A.settings || {}).round || 1, +(B.settings || {}).round || 1);
   out.lastOpen = (A.lastOpen || "") > (B.lastOpen || "") ? A.lastOpen : B.lastOpen;
   out.updatedAt = Math.max(aT, bT);
   return out;
@@ -2536,6 +3113,22 @@ app.addEventListener("click", (ev) => {
     return;
   }
 
+  const chk = t.closest("[data-check]");
+  if (chk && session && session.revealed) { applyCheck(chk.dataset.check); return; }
+
+  const cf = t.closest("[data-cf]");
+  if (cf) { checkFilter = cf.dataset.cf; openItem = null; render(); return; }
+
+  const chgo = t.closest("[data-chgo]");
+  if (chgo) {
+    ev.stopPropagation();
+    const g = chIndex[+chgo.dataset.chgo];
+    const ws = g ? g.ids.map(id => BY_ID[id]).filter(Boolean) : [];
+    if (ws.length) startSession(ws.map(w => ({ w, isNew: !S.cards[w.id] })),
+      `${g.src} ${chLabel(g.ch)}`);
+    return;
+  }
+
   const speakBtn = t.closest("[data-speak]");
   if (speakBtn) { ev.stopPropagation(); speak(speakBtn.dataset.speak); return; }
 
@@ -2602,7 +3195,7 @@ app.addEventListener("click", (ev) => {
 
   switch (a) {
     case "settings": sheet = "settings"; render(); break;
-    case "closeSheet": sheet = null; addDraft = null; render(); break;
+    case "closeSheet": sheet = null; addDraft = null; chapDraft = null; render(); break;
     case "start": startSession(); break;
     case "home": go("dash"); break;
     case "wrong": go("wrong"); break;
@@ -2617,6 +3210,31 @@ app.addEventListener("click", (ev) => {
     case "hint": session.hint = true; render(); break;
 
     case "my": go("my"); break;
+
+    case "checks": go("checks"); break;
+    case "roundNext": {
+      const r = curRound(), c = checkStats();
+      const warn = c.none
+        ? `아직 ${r}회독에서 ${c.none}개를 표시하지 않았습니다. 그래도 `
+        : "";
+      if (confirm(`${warn}${r + 1}회독을 시작할까요?\n\n지금까지 찍은 ○△✕는 지워지지 않습니다. ` +
+                  `${r + 1}회독 표시를 새로 받고, ✕·△ 필터는 계속 ${r}회독 표시를 가리킵니다.`)) {
+        S.settings.round = r + 1;
+        saveState();
+        render();
+      }
+      break;
+    }
+    case "roundPrev":
+      if (curRound() > 1) { S.settings.round = curRound() - 1; saveState(); }
+      render();
+      break;
+    case "drillChecks": {
+      const list = checkList(checkFilter).slice(0, chunkSize());
+      if (list.length) startSession(list.map(w => ({ w, isNew: !S.cards[w.id] })),
+        checkFilter === "none" ? `${curRound()}회독 이어하기` : "○△✕ 노트");
+      break;
+    }
     case "openAdd": openAddForm(null); render(); break;
     case "meanAdd":
       syncAddDraft();
@@ -2632,6 +3250,8 @@ app.addEventListener("click", (ev) => {
       break;
     }
     case "openBulk": bulkPreview = null; sheet = "bulk"; render(); break;
+    case "openChap": initChapDraft(); sheet = "chap"; render(); break;
+    case "chapApply": doChapApply(); break;
     case "saveAdd": case "saveAddMore": doSaveAdd(a === "saveAddMore"); break;
     case "bulkCheck": doBulkCheck(); break;
     case "bulkSave": doBulkSave(); break;
@@ -2661,6 +3281,7 @@ app.addEventListener("click", (ev) => {
         saveState();
         buildIndex();          // 지운 내 단어가 색인에도 남지 않도록 다시 만든다
         importMsg = ""; lastSaved = null; editing = null; bulkPreview = null; openItem = null;
+        checkFilter = "x";
         sheet = null;
         syncSoon(0);           // 초기화는 곧바로 원격에도 반영한다
         go("dash");
@@ -2678,6 +3299,14 @@ app.addEventListener("input", (ev) => {
   }
   if (ev.target.id === "setChunk") { S.settings.chunk = Math.max(5, Math.min(200, +ev.target.value || 25)); saveState(); }
   if (ev.target.id === "setSpeak") { S.settings.autoSpeak = ev.target.value === "1"; saveState(); }
+  if (ev.target.id === "setCheck") { S.settings.checkOn = ev.target.value === "1"; saveState(); render(); }
+  if (chapDraft && ["chSrc", "chSize", "chStart", "chOver"].includes(ev.target.id)) {
+    if (ev.target.id === "chSrc") chapDraft.src = ev.target.value;
+    if (ev.target.id === "chSize") chapDraft.size = ev.target.value;
+    if (ev.target.id === "chStart") chapDraft.start = ev.target.value;
+    if (ev.target.id === "chOver") chapDraft.over = ev.target.value === "1";
+    render();
+  }
   if (ev.target.id === "syncTok") tokenDraft = ev.target.value;
 });
 
@@ -2696,6 +3325,7 @@ function initAddDraft(id) {
     word: c ? c.word : "",
     mn: (c && c.mn) || "",
     src: c ? c.src : S.settings.lastSrc,
+    ch: c ? (c.ch || "") : (S.settings.lastCh || ""),
     means: ms.map(m => ({ pos: m.pos || "", ko: m.ko || "" })),
   };
   focusMean = -1;
@@ -2708,9 +3338,11 @@ function syncAddDraft() {
   const w = document.getElementById("adWord");
   const mn = document.getElementById("adMn");
   const src = document.getElementById("adSrc");
+  const ch = document.getElementById("adCh");
   if (w && !w.disabled) addDraft.word = w.value;
   if (mn) addDraft.mn = mn.value;
   if (src) addDraft.src = src.value;
+  if (ch) addDraft.ch = ch.value;
   addDraft.means.forEach((m, i) => {
     const ko = document.getElementById("adKo" + i);
     const pos = document.getElementById("adPos" + i);
@@ -2724,7 +3356,7 @@ const WORD_RE = /^[A-Za-z][A-Za-z '\-]*$/;
 function doSaveAdd(more) {
   syncAddDraft();
   const word = editing ? S.custom[editing].word : addDraft.word;
-  const mn = addDraft.mn, src = addDraft.src;
+  const mn = addDraft.mn, src = addDraft.src, ch = addDraft.ch;
   const box = document.getElementById("adMsg");
   const warn = m => { if (box) box.innerHTML = `<div class="warn">${m}</div>`; };
 
@@ -2734,7 +3366,7 @@ function doSaveAdd(more) {
   if (!WORD_RE.test(word.trim())) return warn("영단어 칸에는 영문만 넣어 주세요.");
   if (!means.length) return warn("뜻을 하나 이상 입력해 주세요.");
 
-  saveCustom({ word, means, mn, src });
+  saveCustom({ word, means, mn, src, ch });
   lastSaved = word.trim();
   editing = null;
 
@@ -2744,18 +3376,23 @@ function doSaveAdd(more) {
 }
 
 function doBulkCheck() {
-  const raw = val("bkText"), src = val("bkSrc");
-  const r = parseBulk(raw);
-  bulkPreview = { raw, src, rows: r.rows, bad: r.bad };
+  const raw = val("bkText"), src = val("bkSrc"), ch = val("bkCh");
+  const r = parseBulk(raw, ch);
+  bulkPreview = { raw, src, ch, rows: r.rows, bad: r.bad, chs: r.chs };
   render();
 }
 
 function doBulkSave() {
   const raw = val("bkText");
   const src = val("bkSrc").trim() || "내 단어";
-  const { rows, bad } = parseBulk(raw);
-  if (!rows.length) { bulkPreview = { raw, src, rows, bad }; render(); return; }
-  rows.forEach(r => saveCustom({ word: r.word, ko: r.ko, mn: r.mn, src, pos: "" }));
+  const ch = val("bkCh");
+  const { rows, bad, chs } = parseBulk(raw, ch);
+  if (!rows.length) { bulkPreview = { raw, src, ch, rows, bad, chs }; render(); return; }
+  // 붙여넣은 순서 그대로 저장한다 — 그 순서가 챕터 순서이고 곧 학습 순서다
+  rows.forEach(r => {
+    const id = saveCustom({ word: r.word, ko: r.ko, mn: r.mn, src, ch: r.ch, pos: "" });
+    if (id && r.mk) setCheck(id, r.mk);      // txt에 쳐 둔 ○△✕를 그대로 가져온다
+  });
   lastSaved = null;
   bulkPreview = null;
   sheet = null;
@@ -2797,6 +3434,11 @@ document.addEventListener("keydown", (ev) => {
 
   if ((ev.key === "r" || ev.key === "R") && session.revealed) { ev.preventDefault(); regrade(); return; }
 
+  if (session.revealed && checkOn() && ["1", "2", "3"].includes(ev.key)) {
+    ev.preventDefault();
+    applyCheck(CHECK_ORDER[+ev.key - 1]);
+    return;
+  }
   if (ev.key === " ") {
     ev.preventDefault();
     if (session.revealed) next();
