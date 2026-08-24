@@ -1059,6 +1059,29 @@ function chCmp(a, b) {
    챕터를 적어 뒀으면 챕터가 순서를 정한다. 등록은 여기저기서 했어도 책은 CH 1부터
    보기 때문이고, 덕분에 이미 등록해 둔 단어도 챕터만 채워 넣으면 순서가 제자리를 찾는다.
    챕터가 없으면 등록한 순서(seq)를 쓴다. */
+/* 등록 순서(seq)가 없는 단어에 순서를 매긴다.
+
+   순서는 `S.custom` 의 키 순서에서 가져온다. 저장할 때마다 새 id를 객체에 덧붙였으므로
+   그 키 순서가 곧 등록한 순서이고, JSON으로 저장했다 읽어도 그대로 남는다.
+   등록일(added)은 날짜뿐이라 같은 날 넣은 130개를 못 가른다 — 그래서 쓰지 않는다.
+
+   "한 번 매겼다"는 표시를 두고 건너뛰면 안 된다. 처음 켤 때 내 단어가 0개인 기기(새
+   브라우저, 데이터를 지운 뒤)에서는 매길 게 없어 표시만 남고, 그 뒤에 동기화로 내려온
+   단어들은 영영 번호를 못 받는다. 번호가 다 같으면 마지막 수단인 알파벳 순으로 떨어져서
+   등록 순서가 통째로 사라진다. 그래서 표시가 아니라 "번호 없는 단어가 있는가"를 본다 —
+   다 매겨져 있으면 저절로 아무 일도 하지 않는다.
+
+   번호가 하나라도 비면 전부 다시 매긴다. 이미 매겨진 번호도 키 순서로 붙은 것이라
+   (새 단어는 객체 뒤에 붙으므로 키 순서와 번호 순서가 같다) 다시 매겨도 순서가 같다. */
+function ensureSeq() {
+  const ids = Object.keys(S.custom || {});
+  if (ids.some(id => !(+S.custom[id].seq))) {
+    ids.forEach((id, i) => { S.custom[id].seq = i + 1; });
+    writeLocal();
+  }
+  seqLast = ids.reduce((m, id) => Math.max(m, +S.custom[id].seq || 0), 0);
+}
+
 function customOrder() {
   const c = S.custom || {};
   const srcSeq = {};                 // 출처마다 가장 먼저 등록한 시각
@@ -1254,6 +1277,7 @@ function importBackup(text, mode) {
   }
   S.settings = Object.assign(defaultState().settings, S.settings || {});
   saveState();
+  ensureSeq();               // 불러온 단어에 등록 순서가 없으면 매긴다
   buildIndex();
   SOURCES.forEach(s => { if (!S.settings.sources.includes(s)) S.settings.sources.push(s); });
   saveState();
@@ -1347,8 +1371,6 @@ function defaultState() {
     log: {},                   // dayKey -> { new, rev, right, wrong }
     tomb: {},                  // 지운 내 단어의 묘비. id -> 지운 시각(ms). 동기화 때 부활을 막는다
     lastOpen: dayKey(),
-    seqV: 2,                   // 등록 순서(seq)를 매긴 방식의 판 번호. settings 밖에 둬야
-                               // 기본값 채우기(Object.assign)에 지워지지 않는다
     updatedAt: 0               // 이 기기가 마지막으로 손댄 시각(ms)
   };
 }
@@ -1362,22 +1384,7 @@ S.log = S.log || {};
 S.tomb = S.tomb || {};
 S.checks = S.checks || {};
 
-/* 등록 순서(seq)가 없던 시절에 넣은 단어들에 순서를 매긴다.
-
-   순서는 `S.custom` 의 키 순서에서 가져온다. 저장할 때마다 새 id를 객체에 덧붙였으므로
-   그 키 순서가 곧 등록한 순서이고, JSON으로 저장했다 읽어도 그대로 남는다.
-   등록일(added)은 날짜뿐이라 같은 날 넣은 130개를 못 가른다 — 그래서 쓰지 않는다. */
-(function fillSeq() {
-  const ids = Object.keys(S.custom);
-  if (ids.length && (+S.seqV || 0) < 2) {
-    ids.forEach((id, i) => { S.custom[id].seq = i + 1; });
-    S.seqV = 2;
-    writeLocal();          // 판 번호까지 같이 저장해야 다음에 다시 매기지 않는다
-  }
-  S.seqV = 2;
-  seqLast = ids.reduce((m, id) => Math.max(m, +S.custom[id].seq || 0), 0);
-})();
-
+ensureSeq();
 buildIndex();
 // 새로 생긴 출처는 기본으로 켜둔다
 SOURCES.forEach(s => { if (!S.settings.sources.includes(s)) S.settings.sources.push(s); });
@@ -2994,6 +3001,7 @@ async function doSync() {
     const changedHere = JSON.stringify(S) !== before;
     if (changedHere) {
       writeLocal();
+      ensureSeq();                       // 내려온 단어에 등록 순서가 없으면 여기서 매긴다
       buildIndex();                      // 다른 기기에서 등록한 단어를 색인에 태운다
       SOURCES.forEach(s => { if (!S.settings.sources.includes(s)) S.settings.sources.push(s); });
       writeLocal();
