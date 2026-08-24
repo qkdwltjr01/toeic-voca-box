@@ -964,6 +964,7 @@ const BASE_SRC = "독종반";
    철자가 겹치면 새 카드를 만들지 않고 기존 단어에 연상·뜻을 붙인다 — 같은 단어를
    두 번 외우지 않기 위해서다. */
 let WORDS = [], BY_ID = {}, BY_POS = {}, MAX_RANK = 0, RANK_META = [], SOURCES = [];
+let CUSTOM_POS = {};           // 내 단어 id -> 학습 순서. 아래 buildIndex 주석 참고.
 let HAS_DER = false, HAS_SYN = false;
 
 function buildIndex() {
@@ -997,6 +998,15 @@ function buildIndex() {
 
   WORDS.forEach((w, i) => { w.idx = i; w.mainPos = (w.means[0] && w.means[0].pos) || ""; });
   BY_ID = byId;
+
+  /* 내 단어의 학습 순서는 따로 매긴다.
+
+     철자가 기본 단어장에 이미 있으면(admit 처럼) 새 카드를 만들지 않고 그 단어에 합치는데,
+     그러면 WORDS 안의 자리(idx)가 독종반 중요도 순이 되어 버린다. 큐를 idx로 정렬하면
+     내가 CH 1에 넣은 단어가 140번째로, CH 2에 넣은 단어가 12번째로 흩어져 책 진도와
+     어긋난다. 그래서 큐는 idx가 아니라 이 순번을 본다. */
+  CUSTOM_POS = {};
+  customOrder().forEach((id, i) => { CUSTOM_POS[id] = i; });
   /* 주 품사 — 4지선다 오답 보기를 같은 품사로 뽑아 난이도를 유지한다 */
   BY_POS = {};
   WORDS.forEach(w => { (BY_POS[w.mainPos] = BY_POS[w.mainPos] || []).push(w); });
@@ -1427,7 +1437,9 @@ function dailyQuota() {
 function newSplit() {
   const L = todayLog();
   const untouched = activeWords().filter(w => !S.cards[w.id]);
-  const mine = untouched.filter(w => w.marks.length > 0).sort((a, b) => a.idx - b.idx);
+  const mine = untouched.filter(w => w.marks.length > 0)
+    .sort((a, b) => (CUSTOM_POS[a.id] != null ? CUSTOM_POS[a.id] : 1e9)
+                  - (CUSTOM_POS[b.id] != null ? CUSTOM_POS[b.id] : 1e9));
   const remaining = Math.max(0, dailyQuota() - L.new);
   const base = untouched.filter(w => !w.marks.length).sort((a, b) => a.idx - b.idx).slice(0, remaining);
   return { mine, base };
