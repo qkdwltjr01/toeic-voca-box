@@ -1,5 +1,5 @@
 <title>토익 단어 상자</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <!-- 아이콘을 파일로 두지 않고 인라인으로 박는다. 없으면 브라우저가 /favicon.ico 를
      찾다가 404를 콘솔에 남기는데, 진짜 문제를 찾을 때 헷갈리게 하는 잡음이다. -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%239A6B0E'/><path d='M7 13h18M7 13l2.5-5h13L25 13M7 13v11h18V13' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/></svg>">
@@ -369,7 +369,7 @@ button { font: inherit; color: inherit; }
 /* sticky start bar (thumb zone) */
 .startbar {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
+  left: 0; right: 0; bottom: var(--kb, 0px);
   z-index: 50;
   padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--bg) 62%, transparent);
@@ -432,7 +432,7 @@ button { font: inherit; color: inherit; }
   max-width: var(--page);
   width: 100%;
   margin: 0 auto;
-  padding: 18px 18px 160px;
+  padding: 18px 18px calc(160px + var(--kb, 0px));
   display: flex; flex-direction: column; gap: 14px;
 }
 
@@ -658,7 +658,7 @@ button { font: inherit; color: inherit; }
 
 /* grading bar (thumb zone) */
 .gradebar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 50;
   padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
   background: linear-gradient(to top, var(--bg) 66%, transparent);
   pointer-events: none;
@@ -761,8 +761,8 @@ button { font: inherit; color: inherit; }
    ============================================================ */
 .sheet-back {
   position: fixed; inset: 0; z-index: 60;
-  /* iOS는 키보드가 떠도 fixed 요소를 밀어 올려 주지 않는다. --kb(키보드가 가린 높이)
-     만큼 바닥을 띄워야 시트가 키보드 위에 온전히 앉는다. JS가 값을 채운다. */
+  /* 키보드가 떠도 fixed 요소는 밀려 올라가지 않는다. --kb(키보드가 가린 높이)만큼
+     바닥을 띄워야 시트가 키보드 위에 온전히 앉는다. JS가 값을 채운다. */
   bottom: var(--kb, 0px);
   background: rgba(20,18,15,.45);
   backdrop-filter: blur(3px);
@@ -776,7 +776,7 @@ button { font: inherit; color: inherit; }
   width: 100%; max-width: var(--page);
   /* --vvh 는 키보드를 뺀 실제로 보이는 높이(JS가 넣는다). 없으면 화면 높이를 쓴다.
      키보드가 올라오면 시트가 그만큼 짧아져서 맨 아래 버튼이 키보드에 안 먹힌다. */
-  max-height: calc(var(--vvh, 100dvh) * .88); overflow-y: auto;
+  max-height: calc(var(--vvh, 100dvh) * .88); overflow-y: auto; overscroll-behavior: contain;
   padding: 8px 18px 0;
   box-shadow: var(--shadow-2);
   animation: slideup .26s cubic-bezier(.2,.8,.2,1);
@@ -3517,24 +3517,37 @@ function afterRender() {
 }
 
 /* ---- 키보드가 가린 높이 재기 ----
-   폰에서 단어를 등록할 때 키보드가 시트 아래쪽(저장 버튼)을 덮어 버린다. 안드로이드
-   크롬은 viewport meta의 interactive-widget으로 화면 자체가 줄지만, iOS 사파리는
-   레이아웃 뷰포트가 그대로라 fixed로 띄운 시트가 키보드 뒤로 들어간다. visualViewport
-   로 실제 보이는 높이를 재서 --vvh(시트 최대 높이)와 --kb(바닥에서 띄울 만큼)에 넣는다. */
+   폰에서 단어를 등록할 때 키보드가 시트 아래쪽(저장 버튼)을 덮어 버린다. 화면 자체를
+   줄이면(interactive-widget=resizes-content) 페이지 전체가 다시 잡히는 데다 안드로이드는
+   innerHeight와 visualViewport가 따로 놀아서 시트가 위아래로 튄다. 그래서 레이아웃은
+   그대로 두고(overlays-content) visualViewport로 가려진 높이만 재서 --vvh(시트 최대
+   높이)와 --kb(바닥에서 띄울 만큼)에 넣는다. iOS 사파리도 같은 길로 처리된다. */
 function trackKeyboard() {
   const vv = window.visualViewport;
   if (!vv) return;
-  const apply = () => {
-    // offsetTop: 키보드 때문에 페이지가 밀려 올라간 만큼. 빼 줘야 실제 가림 높이가 나온다
-    const hidden = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    const st = document.documentElement.style;
-    st.setProperty("--vvh", vv.height + "px");
-    // 1~2px 오차로 시트가 덜컹거리지 않게, 확실히 키보드일 때만 띄운다
-    st.setProperty("--kb", (hidden > 80 ? hidden : 0) + "px");
+  const st = document.documentElement.style;
+  let kb = -1, ih = -1, timer = 0;
+  // offsetTop: 키보드 때문에 화면이 밀려 올라간 만큼. 빼 줘야 실제 가림 높이가 나온다
+  const measure = () => Math.round(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+  const put = (next) => {
+    const h = Math.round(window.innerHeight);
+    if (Math.abs(next - kb) < 8 && h === ih) return;   // 1~2px 흔들림은 무시
+    kb = next; ih = h;
+    st.setProperty("--kb", kb + "px");
+    st.setProperty("--vvh", (h - kb) + "px");
   };
-  vv.addEventListener("resize", apply);
-  vv.addEventListener("scroll", apply);
-  apply();
+  const settle = () => {
+    clearTimeout(timer);
+    const now = measure();
+    // 내려가는 중이면 바로 되돌린다. 어차피 한 번만 움직인다.
+    if (now <= 80) { put(0); return; }
+    // 올라오는 중에는 값이 프레임마다 커진다. 그때마다 시트를 다시 재면 서너 번
+    // 덜컹거리니, 키보드가 다 올라와 값이 멎은 다음에 한 번만 반영한다.
+    timer = setTimeout(() => { const v = measure(); put(v > 80 ? v : 0); }, 140);
+  };
+  vv.addEventListener("resize", settle);
+  vv.addEventListener("scroll", settle);
+  settle();
 }
 trackKeyboard();
 
