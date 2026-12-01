@@ -917,25 +917,27 @@ button { font: inherit; color: inherit; }
 .plan-day .pdh { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
 .plan-day .pdh b { font-size: 15px; }
 .plan-day .pdh .eyebrow { margin-left: auto; }
-.plan-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pc { font-size: 12.5px; line-height: 1.35; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); }
-.pc.word { border-color: var(--accent-line); background: var(--accent-wash); color: var(--accent); }
-.pc.mock { border-color: #C94F3D; color: #C94F3D; background: color-mix(in srgb, #C94F3D 10%, var(--surface)); font-weight: 650; }
-.pc.lc   { border-color: #3B7DC4; color: #3B7DC4; background: color-mix(in srgb, #3B7DC4 10%, var(--surface)); }
-.pc.rc   { border-color: #3E8E5A; color: #3E8E5A; background: color-mix(in srgb, #3E8E5A 10%, var(--surface)); }
-.pc.gram { border-color: #8A63C9; color: #8A63C9; background: color-mix(in srgb, #8A63C9 10%, var(--surface)); }
-.pc.warn { border-color: #C97A1E; color: #C97A1E; background: color-mix(in srgb, #C97A1E 12%, var(--surface)); }
+.plan-rows { display: flex; flex-direction: column; gap: 6px; }
+.pr { display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: start; width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-soft); background: var(--surface);
+  font-size: 13.5px; line-height: 1.45; color: var(--text); cursor: pointer; }
+.pr:hover { border-color: var(--accent-line); }
+.pr .pk { font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 2px 0; border-radius: 6px; text-align: center;
+  color: #fff; background: var(--text-3); line-height: 1.4; margin-top: 2px; }
+.pr .pt { min-width: 0; overflow-wrap: anywhere; }
+.pr.word .pk { background: var(--accent); color: var(--accent-ink); }
+.pr.gram .pk { background: #8A63C9; }
+.pr.lc   .pk { background: #3B7DC4; }
+.pr.rc   .pk { background: #3E8E5A; }
+.pr.mock .pk { background: #C94F3D; }
+.pr.mock .pt { font-weight: 650; }
+.pr.warn .pk { background: #C97A1E; }
+.pr.done { opacity: .5; }
+.pr.done .pt { text-decoration: line-through; }
+.pr .pt small { display: block; color: var(--text-3); font-size: 12px; }
 .plan-today { background: var(--surface); border: 1px solid var(--accent-line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
 .plan-today .pth { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
 .plan-today .pth h2 { font-size: 15px; margin-right: auto; }
-.plan-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--text-3); }
-.plan-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--surface-2); border: 1px solid var(--line); }
-.plan-legend .word::before { background: var(--accent-wash); border-color: var(--accent-line); }
-.plan-legend .gram::before { background: #8A63C9; border-color: #8A63C9; }
-.plan-legend .lc::before { background: #3B7DC4; border-color: #3B7DC4; }
-.plan-legend .rc::before { background: #3E8E5A; border-color: #3E8E5A; }
-.plan-legend .mock::before { background: #C94F3D; border-color: #C94F3D; }
-.plan-legend .warn::before { background: #C97A1E; border-color: #C97A1E; }
 </style>
 
 <div id="app"></div>
@@ -1761,7 +1763,14 @@ const PLAN_DAYS = {
 };
 function planPhaseOf(k) { return PLAN_PHASES.find(([, a, z]) => k >= a && k <= z); }
 function planFmt(k) { const d = keyToDate(k); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`; }
-function planChips(items) { return `<div class="plan-chips">${items.map(([c, t]) => `<span class="pc ${c}">${t}</span>`).join("")}</div>`; }
+const PLAN_LABEL = { word: "단어", gram: "문법", lc: "LC", rc: "RC", mock: "모의", warn: "점검", "": "메모" };
+/* 완료 표시는 이 기기에만 남는다 (localStorage). 일정은 체크용이지 기록이 아니라서 동기화에 넣지 않았다. */
+let planDone = {}; try { planDone = JSON.parse(localStorage.getItem("voca-plan-done") || "{}") || {}; } catch (e) { planDone = {}; }
+function planIsDone(k, i) { return !!(planDone[k] && planDone[k][i]); }
+function planToggle(k, i) { planDone[k] = planDone[k] || {}; planDone[k][i] = !planDone[k][i]; try { localStorage.setItem("voca-plan-done", JSON.stringify(planDone)); } catch (e) {} }
+function planChips(items, k) {
+  return `<div class="plan-rows">${items.map(([c, t], i) => `<button class="pr ${c}${planIsDone(k, i) ? " done" : ""}" data-act="planDone" data-pd="${k}:${i}" aria-pressed="${planIsDone(k, i)}"><span class="pk">${PLAN_LABEL[c] || "메모"}</span><span class="pt">${t}</span></button>`).join("")}</div>`;
+}
 function planCard() {
   const t = dayKey();
   let k = t; if (!PLAN_DAYS[k]) k = Object.keys(PLAN_DAYS).find(x => x > t);
@@ -1770,8 +1779,8 @@ function planCard() {
   const left = daysBetween(t, PLAN_EXAM);
   return `
     <div class="plan-today">
-      <div class="pth"><h2>${k === t ? "오늘" : planFmt(k)} · ${ph ? ph[0] : ""}</h2><span class="eyebrow num">${left > 0 ? `D-${left}` : left === 0 ? "시험일" : ""}</span></div>
-      ${planChips(PLAN_DAYS[k])}
+      <div class="pth"><h2>${k === t ? "오늘" : planFmt(k)} · ${ph ? ph[0] : ""}</h2><span class="field-d">끝낸 건 눌러서 지우기</span><span class="eyebrow num">${left > 0 ? `D-${left}` : left === 0 ? "시험일" : ""}</span></div>
+      ${planChips(PLAN_DAYS[k], k)}
       <div class="link-row" style="margin-top:10px">
         <button class="link-btn" data-act="plan">📅 12.27까지 전체 일정</button>
       </div>
@@ -1788,7 +1797,7 @@ function viewPlan() {
     const ph = planPhaseOf(k), dl = daysBetween(k, PLAN_EXAM);
     return `<div class="plan-day ${k === t ? "today" : k < t ? "past" : ""}" ${k === t ? 'id="plan-today"' : ""}>
       <div class="pdh"><b>${planFmt(k)}</b><span class="field-d">${ph ? ph[0] : ""}</span><span class="eyebrow num">${dl > 0 ? `D-${dl}` : dl === 0 ? "시험" : ""}</span></div>
-      ${planChips(PLAN_DAYS[k])}
+      ${planChips(PLAN_DAYS[k], k)}
     </div>`;
   }).join("");
   return `
@@ -1802,7 +1811,6 @@ function viewPlan() {
       <span class="field-d" style="display:block;margin-top:6px">${PLAN_DAILY}</span>
       <span class="field-d" style="display:block;margin-top:6px">${PLAN_RULE}</span></div>
     <div class="boxes"><div class="boxes-head"><h2>단계</h2><span class="eyebrow">12.01 ~ 12.27</span></div>${phases}</div>
-    <div class="plan-legend"><span class="word">단어</span><span class="gram">문법 · 파트5·6</span><span class="lc">LC</span><span class="rc">RC</span><span class="mock">모의 · 진단</span><span class="warn">오답 · 확인 지점</span></div>
     ${days}
     <p class="field-d">상세 방법은 컴퓨터 <b>일정 관리/일별계획.md</b>, 점수표·오답은 <b>토익_오답노트.md</b>.</p>
   </div></div>`;
@@ -3383,6 +3391,7 @@ app.addEventListener("click", (ev) => {
 
     case "checks": go("checks"); break;
     case "plan": go("plan"); break;
+    case "planDone": { const [k, i] = (btn.dataset.pd || "").split(":"); if (k) { planToggle(k, +i); render(); } break; }
     case "roundNext": {
       const r = curRound(), c = checkStats();
       const warn = c.none
