@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서아쌤 토익 영문법 총정리</title>
+<style>
+:root{
+  --bg:#f7f6f3; --panel:#ffffff; --ink:#1f2328; --muted:#6b7280;
+  --line:#e3e0da; --accent:#c2410c; --accent-soft:#fff1e9;
+  --blue:#1d4ed8; --blue-soft:#eef2ff;
+  --green:#15803d; --green-soft:#ecfdf3;
+  --red:#b91c1c; --red-soft:#fef2f2;
+  --code:#f3f1ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16181c; --panel:#1e2126; --ink:#e6e6e6; --muted:#9aa1ab;
+    --line:#31353c; --accent:#fb923c; --accent-soft:#2a1d15;
+    --blue:#93b4ff; --blue-soft:#1a1f2e;
+    --green:#6ee7a8; --green-soft:#132318;
+    --red:#fca5a5; --red-soft:#2a1717;
+    --code:#25282e;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  line-height:1.75; font-size:16px;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 120px}
+
+/* header */
+header.top{
+  background:linear-gradient(135deg,var(--accent) 0%,#7c2d12 100%);
+  color:#fff;padding:52px 20px 44px;margin-bottom:32px;
+}
+header.top .inner{max-width:960px;margin:0 auto}
+header.top h1{margin:0 0 10px;font-size:clamp(26px,5vw,40px);line-height:1.25;letter-spacing:-.5px}
+header.top p{margin:0;opacity:.92;font-size:15px}
+header.top .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+header.top .meta span{
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);
+  padding:4px 11px;border-radius:99px;font-size:13px;
+}
+
+/* nav */
+nav.toc{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;margin-bottom:40px;
+}
+nav.toc h2{margin:0 0 14px;font-size:15px;color:var(--muted);letter-spacing:.4px;font-weight:700}
+nav.toc ol{margin:0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+nav.toc a{
+  display:block;padding:8px 12px;border-radius:8px;color:var(--ink);
+  text-decoration:none;font-size:14.5px;border:1px solid transparent;
+}
+nav.toc a:hover{background:var(--accent-soft);border-color:var(--line);color:var(--accent)}
+nav.toc a b{color:var(--accent);margin-right:8px;font-variant-numeric:tabular-nums}
+
+/* sections */
+section{margin-bottom:56px;scroll-margin-top:20px}
+h2.ch{
+  font-size:24px;margin:0 0 6px;padding-bottom:12px;border-bottom:3px solid var(--accent);
+  letter-spacing:-.3px;
+}
+h2.ch small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:6px;letter-spacing:0}
+h3{font-size:18.5px;margin:34px 0 12px;padding-left:12px;border-left:4px solid var(--accent)}
+h4{font-size:15.5px;margin:22px 0 8px;color:var(--accent)}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.93em;font-family:"SF Mono",Consolas,monospace}
+.en{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--blue)}
+
+/* boxes */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.key{background:var(--accent-soft);border:1px solid var(--accent);border-left-width:5px;border-radius:10px;padding:16px 18px;margin:16px 0}
+.key .t{font-weight:800;color:var(--accent);font-size:14px;letter-spacing:.3px;margin-bottom:6px}
+.tip{background:var(--blue-soft);border-left:5px solid var(--blue);border-radius:8px;padding:14px 16px;margin:14px 0;font-size:15px}
+.tip .t{font-weight:800;color:var(--blue);font-size:13.5px;margin-bottom:4px}
+.warn{background:var(--red-soft);border-left:5px solid var(--red);border-radius:8px;padding:14px 16px;margin:14px 0;font-size:15px}
+.warn .t{font-weight:800;color:var(--red);font-size:13.5px;margin-bottom:4px}
+.ok{background:var(--green-soft);border-left:5px solid var(--green);border-radius:8px;padding:14px 16px;margin:14px 0;font-size:15px}
+.ok .t{font-weight:800;color:var(--green);font-size:13.5px;margin-bottom:4px}
+
+/* table */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:15px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code);font-weight:700;font-size:14px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.c,th.c{text-align:center}
+
+/* formula strip */
+.formula{
+  background:var(--panel);border:2px dashed var(--accent);border-radius:10px;
+  padding:14px 18px;margin:14px 0;font-size:16.5px;font-weight:700;text-align:center;
+  letter-spacing:.2px;
+}
+.formula small{display:block;font-weight:400;font-size:13.5px;color:var(--muted);margin-top:6px;letter-spacing:0}
+
+/* ex */
+.ex{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:10px 0;font-size:15px}
+.ex .s{font-family:Georgia,serif;font-style:italic;color:var(--blue)}
+.ex .k{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+
+.pill{display:inline-block;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin:2px 3px 2px 0;font-size:14px}
+.freq{float:right;font-size:12px;font-weight:700;color:#fff;background:var(--accent);padding:2px 9px;border-radius:99px;letter-spacing:.3px}
+
+footer{border-top:1px solid var(--line);margin-top:60px;padding-top:24px;color:var(--muted);font-size:14px}
+@media(max-width:600px){
+  body{font-size:15.5px}
+  .wrap{padding:0 14px 80px}
+  nav.toc ol{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <h1>서아쌤 토익 영문법 총정리</h1>
+    <p>유튜브 강의(총 5시간 53분 · 8차시) 정리 노트 — 출제 포인트 중심으로 재구성했습니다.</p>
+    <div class="meta">
+      <span>① 명사·대명사</span><span>② 동사(수·태·시제)</span><span>③ 형용사·부사</span>
+      <span>④ 전치사·접속사</span><span>⑤ 명접·형접</span><span>⑥ 접속부사</span>
+      <span>⑦ 준동사</span><span>⑧ 분사구문·비교</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#c0"><b>00</b>전체 지도 · 공부 전략</a></li>
+    <li><a href="#c1"><b>01</b>명사 · 대명사</a></li>
+    <li><a href="#c2"><b>02</b>동사 — 수일치·태·시제</a></li>
+    <li><a href="#c3"><b>03</b>형용사 · 부사</a></li>
+    <li><a href="#c4"><b>04</b>전치사 · 등위 · 부사절</a></li>
+    <li><a href="#c5"><b>05</b>명사절 · 형용사절 접속사</a></li>
+    <li><a href="#c6"><b>06</b>접속부사 · 전접부 총정리</a></li>
+    <li><a href="#c7"><b>07</b>to부정사 · 동명사 · 분사</a></li>
+    <li><a href="#c8"><b>08</b>분사구문 · 비교구문</a></li>
+    <li><a href="#c9"><b>09</b>암기 카드 · 백지 테스트</a></li>
+  </ol>
+</nav>
+
+<!-- ================= 0 ================= -->
+<section id="c0">
+<h2 class="ch">00. 전체 지도와 공부 전략<small>강의 도입부 / 0:00–5:00</small></h2>
+
+<p>토익 문법은 200문항 중 <b>10~15%</b>. 그래서 “영문법 전체”가 아니라 <b>토익이 요구하는 문법</b>만 골라 공부하는 게 졸업이 빠른 길입니다. 강의는 문법을 4개 카테고리로 나눕니다.</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>카테고리</th><th>내용</th><th>중요도</th></tr></thead>
+<tbody>
+<tr><td><b>명동형부</b></td><td>명사·대명사 / 동사 / 형용사 / 부사</td><td>★★★ 양대산맥 ①</td></tr>
+<tr><td><b>전접부</b></td><td>전치사 / 접속사 / 부사 (등위·부사절·형용사절·명사절·접속부사)</td><td>★★★ 양대산맥 ②</td></tr>
+<tr><td><b>준동사</b></td><td>to부정사 / 동명사 / 분사</td><td>★★ (분사만 필수)</td></tr>
+<tr><td><b>기타</b></td><td>분사구문 / 비교구문 / (도치·가정법)</td><td>★ (도치·가정법은 버려도 됨)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="key">
+<div class="t">시간이 부족하다면</div>
+<b>명동형부 + 전접부</b>를 먼저 끝내세요. 준동사 중에서는 <b>분사</b> 하나만 추가하면 충분합니다. to부정사·동명사는 출제 비중이 크게 줄었고, 도치·가정법은 1년에 한 번 나올까 말까입니다.
+</div>
+
+<div class="tip">
+<div class="t">모든 챕터를 관통하는 원칙</div>
+<b>선택지(A·B·C·D)를 먼저 봐라.</b> 빈칸이 무슨 자리인지 알아도, 선택지 중 무엇이 명사·형용사·부사인지 못 고르면 아무 소용이 없습니다. 그래서 각 품사의 <b>“생긴 모양(어미)”</b>부터 외우는 순서로 진행합니다.
+</div>
+</section>
+
+<!-- ================= 1 ================= -->
+<section id="c1">
+<h2 class="ch">01. 명사 · 대명사<small>1차시 / 0:00–47:45</small></h2>
+
+<h3>1-1. 명사는 이렇게 생겼다 (어미)</h3>
+<p>선택지에서 명사를 <b>1초 안에</b> 골라내는 게 출발점입니다.</p>
+<div class="formula">
+-tion · -sion · -ment · -ness · -ty · -ance · -ence
+<small>사물 명사 계열의 대표 어미</small>
+</div>
+<p>예: <span class="en">equipment</span>, <span class="en">participation</span>, <span class="en">performance</span>, <span class="en">effectiveness</span></p>
+
+<h3>1-2. 명사 자리 공식 TOP 5</h3>
+<div class="tw">
+<table>
+<thead><tr><th class="c">#</th><th>공식</th><th>예시</th></tr></thead>
+<tbody>
+<tr><td class="c">1</td><td><b>관사 ___ 전치사</b> 사이</td><td><span class="en">the <u>purchase</u> of …</span></td></tr>
+<tr><td class="c">2</td><td><b>전치사 ___ 전치사</b> 사이</td><td><span class="en">in <u>addition</u> to …</span></td></tr>
+<tr><td class="c">3</td><td><b>관형명 / 소형명</b><br>(관사·소유격 + 형용사 + 명사)<br>확장형: 관<b>부</b>형명 · 소<b>부</b>형명</td><td><span class="en">my carefully planned <u>presentation</u></span></td></tr>
+<tr><td class="c">4</td><td><b>수량형용사 + 명사</b></td><td><span class="en">many <u>products</u></span></td></tr>
+<tr><td class="c">5</td><td><b>복합명사</b> (명사+명사)</td><td><span class="en">photo <u>identification</u></span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>토익 빈출 복합명사</h4>
+<p>
+<span class="pill">office supplies 사무용품</span><span class="pill">customer satisfaction</span><span class="pill">job openings</span>
+<span class="pill">marketing strategy</span><span class="pill">expiration date</span><span class="pill">interest rate</span>
+<span class="pill">safety regulations</span><span class="pill">assembly line</span><span class="pill">sales figures</span>
+<span class="pill">awards ceremony 시상식</span><span class="pill">sales representative 판매사원</span>
+</p>
+<div class="warn">
+<div class="t">복합명사의 수일치</div>
+주어가 복합명사면 <b>뒤쪽 명사</b>에 수일치합니다.<br>
+<span class="en">customer satisfaction <b>is</b>…</span> (뒤가 단수) / <span class="en">office supplies <b>are</b>…</span> (뒤가 복수)<br>
+앞 단어에 -s가 붙어 있어도 <b>속지 마세요</b>.
+</div>
+
+<h3>1-3. 명사 자리 = 주어 · 목적어 · 보어</h3>
+<p>목적어는 두 갈래: <b>타동사의 목적어</b> / <b>전치사의 목적어</b>. 동사를 기준으로 앞이 주어 자리, 뒤가 목적어 자리입니다. (그래서 동사 파트가 중요합니다.)</p>
+
+<h3>1-4. 가산 vs 불가산</h3>
+<div class="key">
+<div class="t">발상 전환</div>
+“셀 수 있냐 없냐”를 <b>한국인의 감각</b>으로 판단하면 틀립니다. money·furniture도 불가산입니다. <b>불가산 명사는 개수가 적으니 그것만 외우는 게 훨씬 효율적</b>입니다.
+</div>
+
+<h4>관사와의 관계</h4>
+<div class="tw">
+<table>
+<thead><tr><th></th><th class="c">단수</th><th class="c">복수</th><th class="c">불가산</th></tr></thead>
+<tbody>
+<tr><th>a / an</th><td class="c">○</td><td class="c">✕</td><td class="c">✕</td></tr>
+<tr><th>the</th><td class="c">○</td><td class="c">○</td><td class="c">○</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>토익 빈출 불가산 명사</h4>
+<p>
+<span class="pill">information</span><span class="pill">advice</span><span class="pill">merchandise 상품</span>
+<span class="pill">access</span><span class="pill">assistance</span><span class="pill">equipment 장비</span>
+<span class="pill">luggage / baggage 수하물</span><span class="pill">stationery 문구류</span>
+<span class="pill">produce 농산물</span><span class="pill">news</span><span class="pill">furniture</span><span class="pill">money</span>
+</p>
+<div class="tip">
+<div class="t">헷갈리는 짝 — 가산 / 불가산</div>
+<b>work</b>(불가산, 일) ↔ <b>job</b>(가산)<br>
+<b>permit</b>(가산, 허가<u>증</u>) ↔ <b>permission</b>(불가산, 허락이라는 행위)<br>
+<b>certificate</b>(가산, 증서) ↔ <b>certification</b>(불가산)<br>
+<b>seat</b>(가산) ↔ <b>seating</b>(불가산)<br>
+→ 규칙 감각: <b>-ing로 끝나는 명사는 대부분 불가산</b>
+</div>
+
+<h3>1-5. 사람 명사 vs 사물 명사</h3>
+<p>사람 명사 어미: <b>-er · -or · -ee · -ant · -ist · -ive</b> → 사람은 무조건 <b>가산</b>입니다.</p>
+<div class="key">
+<div class="t">사람 명사의 “산소호흡기” 규칙</div>
+사람 명사가 정답이 되려면 <b>앞에 a/an이 있거나, 뒤에 -s가 붙어 있거나</b> 둘 중 하나는 반드시 있어야 합니다. 둘 다 없으면 그 선택지는 정답이 될 수 없습니다.
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th>사람</th><th>사물/행위</th></tr></thead>
+<tbody>
+<tr><td>applicant 지원자</td><td>application 신청서</td></tr>
+<tr><td>assistant</td><td>assistance</td></tr>
+<tr><td>participant</td><td>participation</td></tr>
+<tr><td>correspondent 통신원</td><td>correspondence 서신</td></tr>
+<tr><td>architect 건축가</td><td>architecture 건축(물)</td></tr>
+<tr><td>investor</td><td>investment</td></tr>
+<tr><td>founder</td><td>foundation</td></tr>
+<tr><td colspan="2"><b>사람·회사 둘 다 되는 것</b> — manufacturer(제조업자/업체), supplier, distributor</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>1-6. 특이하게 생긴 명사 <span class="freq">고득점</span></h3>
+<p><b>-al로 끝나는 명사</b>: proposal, approval, arrival (보통 -al은 형용사라 헷갈림)</p>
+<div class="warn">
+<div class="t">★★★★★ -ive로 끝나는데 명사</div>
+<b>initiative</b> (계획, 진취성) — 나왔다 하면 대부분 틀립니다. 무조건 외우세요.<br>
+<b>alternative</b> (대안 / 대체 가능한), <b>objective</b> (목표 / 객관적인), <b>representative</b> (대표자 / 대표하는)<br>
+→ 형용사처럼 생겨서 <b>명사로 출제</b>하는 걸 토익이 좋아합니다.
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>1-7. 대명사 — 소유격 vs 소유대명사</h3>
+<div class="formula">
+소유격 + <b>명사</b> &nbsp;/&nbsp; 소유대명사 = 소유격 + 명사를 <b>이미 삼킴</b>
+<small>∴ 소유대명사 뒤에는 절대로 또 다른 명사가 올 수 없다</small>
+</div>
+<div class="ex"><span class="s">This is my pen. → This is mine.</span><span class="k">mine 뒤에 pen을 또 쓰지 않음</span></div>
+<div class="warn">
+<div class="t">함정</div>
+<b>his</b>는 소유격(his car)도 되고 소유대명사(그의 것)도 됩니다. 그래서 헷갈립니다.<br>
+평소 출제 1위는 <b>“소유격 + 명사”</b>이고, 소유대명사(his/hers/theirs)는 가끔 나옵니다.
+</div>
+
+<h3>1-8. 목적격 vs 재귀대명사</h3>
+<div class="tw">
+<table>
+<thead><tr><th>용법</th><th>형태</th><th>생략</th><th>출제</th></tr></thead>
+<tbody>
+<tr><td><b>재귀 용법</b><br>주어=목적어</td><td>주어 + 동사 + <b>-self</b> (목적어 자리)<br><span class="en">He praised himself.</span></td><td class="c">✕ 불가</td><td class="c">보통</td></tr>
+<tr><td><b>강조 용법</b><br>“스스로”</td><td>완전한 문장 + <b>-self</b> (부사처럼)<br><span class="en">She handled the issue herself.</span></td><td class="c">○ 가능</td><td class="c"><b>토익 선호</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>1-9. 지시대명사 — those / anyone <span class="freq">필수</span></h3>
+<div class="formula">
+<b>those who + 복수동사</b> &nbsp;&nbsp;vs&nbsp;&nbsp; <b>anyone who + 단수동사</b>
+<small>해석으로는 절대 못 푼다. 뒤에 붙은 동사의 수(數)로만 결정한다.</small>
+</div>
+<p>this/that + 단수동사, these/those + 복수동사도 기본으로 챙기세요.</p>
+
+<h3>1-10. 부정대명사</h3>
+<div class="tw">
+<table>
+<thead><tr><th>표현</th><th>의미</th><th>포인트</th></tr></thead>
+<tbody>
+<tr><td><b>one</b></td><td>같은 종류의 막연한 하나</td><td rowspan="2">one=종류만 같음 / it=바로 그것</td></tr>
+<tr><td><b>it</b></td><td>앞서 언급된 바로 그것</td></tr>
+<tr><td><b>another</b></td><td>또 다른 하나</td><td>+ 단수명사</td></tr>
+<tr><td><b>from one A to another</b></td><td>한 A에서 또 다른 A로</td><td class="c">빈출 표현</td></tr>
+<tr><td><b>one another</b></td><td>서로서로 (셋 이상)</td><td>each other = 둘</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>some vs any</h4>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>기본</th><th>예외</th></tr></thead>
+<tbody>
+<tr><th>some</th><td>긍정문</td><td><b>권유·제안의 의문문</b> (Would you like some…?)</td></tr>
+<tr><th>any</th><td>부정문 · 의문문 · 조건문</td><td><b>긍정문</b> — “어떤 ~라도”라는 강조</td></tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<div class="t">판단 기준</div>
+“내용이 긍정적인가”가 아니라 <b>문장에 not이 있느냐 / 물음표가 있느냐</b>로 기계적으로 판단하세요.
+</div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="c2">
+<h2 class="ch">02. 동사 — 수일치 · 태 · 시제<small>2차시 / 47:45–1:33:06</small></h2>
+
+<div class="key">
+<div class="t">동사 문제 푸는 순서 (외우세요)</div>
+<div style="font-size:19px;font-weight:800;text-align:center;margin:8px 0">자리 → 가짜 → 수 → 태 → 시제</div>
+① 여기가 동사 자리인가? ② to-V, V-ing 같은 <b>가짜 동사</b> 버리기 ③ 수일치 ④ 태(수동/능동) ⑤ 시제 단서<br>
+깔때기처럼 하나씩 소거하면 됩니다.
+</div>
+
+<h3>2-1. 수일치 — “S 질량 보존의 법칙”</h3>
+<div class="formula">
+주어에 <b>S</b>가 있으면 → 동사에 <b>S</b>가 없다<br>주어에 <b>S</b>가 없으면 → 동사에 <b>S</b>가 있다
+<small>단, 현재시제일 때만! 과거시제는 수일치를 거의 신경 쓰지 않는다</small>
+</div>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>a boy (단수)</th><th>boys (복수)</th></tr></thead>
+<tbody>
+<tr><th>be</th><td>i<b>s</b></td><td>are</td></tr>
+<tr><th>do</th><td>doe<b>s</b></td><td>do</td></tr>
+<tr><th>have</th><td>ha<b>s</b></td><td>have</td></tr>
+<tr><th>일반동사</th><td>play<b>s</b></td><td>play</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2-2. 주어와 동사 사이의 “거품” 걷어내기</h3>
+<p>수일치를 틀리는 진짜 이유는 주어를 <b>잘못 잡기</b> 때문입니다. 다음 4가지는 주어가 아닙니다.</p>
+<ol>
+<li><b>부사</b> (-ly) — <span class="en">The manager <s>promptly</s> arrives…</span></li>
+<li><b>전치사구</b> — <span class="en">The reports <s>in the office</s> analyze…</span></li>
+<li><b>분사구</b> — <span class="en">The seminar <s>held last month</s> was…</span></li>
+<li><b>관계사절</b> — <span class="en">The skills <s>that he learned</s> are…</span></li>
+</ol>
+<div class="warn">
+<div class="t">고유명사 함정</div>
+<span class="en">Corner Industries</span>처럼 <b>대문자 + -s</b>인 회사명은 고유명사이므로 <b>단수 취급</b>합니다. (‘서태지와 아이들’도 그룹 하나인 것과 같은 원리)
+</div>
+
+<h3>2-3. 무조건 단수 동사를 받는 주어 <span class="freq">암기</span></h3>
+<div class="formula">단수 · 불가산 · to부정사 · 동명사 · that절</div>
+<p>주어가 <span class="en">To follow the company <b>policies</b>…</span>, <span class="en">Sharing regular <b>updates</b>…</span>처럼 <b>-s로 끝나도</b> 단수 동사를 씁니다. 시작이 to/-ing/that이면 그냥 단수입니다.</p>
+
+<h4>무조건 동사원형을 쓰는 자리</h4>
+<ul><li>조동사(will, can, may, must, should) 뒤</li><li><b>Please</b> 뒤</li></ul>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>2-4. 태 (능동/수동) — 시선 처리가 전부</h3>
+<div class="key">
+<div class="t">보는 방향이 다르다</div>
+<b>시제</b>는 동사의 <b>앞에서부터</b> 순서대로 본다.<br>
+<b>태</b>는 동사의 <b>끝에서부터</b> 본다 → <b>p.p. 앞에 be동사가 있으면 수동</b>. 그게 전부입니다.
+</div>
+<div class="tw">
+<table>
+<thead><tr><th>형태</th><th>시제 (앞에서)</th><th>태 (끝에서)</th></tr></thead>
+<tbody>
+<tr><td><span class="en">was watering</span></td><td>과거진행</td><td>능동</td></tr>
+<tr><td><span class="en">are being watered</span></td><td>현재진행</td><td><b>수동</b> (be+p.p.)</td></tr>
+<tr><td><span class="en">have been discussed</span></td><td>현재완료</td><td><b>수동</b></td></tr>
+<tr><td><span class="en">will have been discussed</span></td><td>미래완료</td><td><b>수동</b></td></tr>
+<tr><td><span class="en">will have discussed</span></td><td>미래완료</td><td>능동 (be가 없음)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn">
+<div class="t">★ “뒤에 명사 있으면 능동”은 틀린 풀이법입니다</div>
+<b>4형식</b> 수동태: <span class="en">Her coworkers were shown <u>the new strategy</u>.</span> → 직접목적어가 <b>그대로 남습니다</b>.<br>
+<b>5형식</b> 수동태: <span class="en">Kim was named <u>the HR manager</u>.</span> → 목적격 보어가 그대로 남습니다.<br>
+따라서 수동태의 최종 판단 기준은 <b>“주어가 하는가(능동) / 되는가(수동)”의 해석</b>입니다.
+</div>
+
+<h4>be + p.p. + 전치사 (by가 아닌 것들) — 순서대로 외우기</h4>
+<div class="formula">at &nbsp;·&nbsp; with &nbsp;·&nbsp; in &nbsp;·&nbsp; for &nbsp;·&nbsp; as &nbsp;·&nbsp; on</div>
+<div class="tw">
+<table>
+<tbody>
+<tr><td>be surprised <b>at</b></td><td>~에 놀라다</td></tr>
+<tr><td>be satisfied <b>with</b> / be filled <b>with</b> / be equipped <b>with</b></td><td>만족/가득 차다/갖추다</td></tr>
+<tr><td>be involved <b>in</b> / be interested <b>in</b></td><td>관련되다 / 관심 있다</td></tr>
+<tr><td>be known <b>for</b></td><td>~ 때문에(이유로) 유명하다</td></tr>
+<tr><td>be known <b>as</b></td><td>~로서(신분) 유명하다</td></tr>
+<tr><td>be based <b>on</b></td><td>~에 근거하다</td></tr>
+<tr><td>be based <b>in</b></td><td>~에 본사를 두다 (+ 지역명)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="key">
+<div class="t">★★ be + p.p. + to부정사 — 1초컷 패턴</div>
+5형식 동사(ask, advise, allow, encourage, permit, require, expect…)가 수동이 되면 <b>to부정사가 그대로 내려옵니다.</b><br>
+<span class="en">be asked to do · be allowed to do · be advised to do · <b>be required to do</b> · be expected to do</span><br>
+→ 빈칸 뒤에 <code>to + 동사원형</code>이 보이면 <b>p.p. 형태</b>를 의심하세요. 정말 자주 나옵니다.
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>2-5. 시제 — 단서 싸움</h3>
+<p>12시제 중 토익은 <b>진행형을 거의 묻지 않습니다</b>. <b>단순시제 + 완료시제</b>만 알면 충분합니다. 그리고 시제 단서는 <b>문장 끝부분</b>에 몰려 있습니다.</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>시제</th><th>단서</th></tr></thead>
+<tbody>
+<tr><td><b>현재</b></td><td>every ~, always, usually, generally, frequently, sometimes (반복·빈도)</td></tr>
+<tr><td><b>현재완료</b><br><span style="color:var(--accent)">(현재보다 압도적 빈출)</span></td><td><b>since</b> ~, for the last/past N years, over the last ~, lately, recently</td></tr>
+<tr><td><b>과거</b></td><td>last week/month/year, ~ ago, yesterday, recently</td></tr>
+<tr><td><b>미래</b></td><td>next ~, tomorrow, <b>shortly</b>, soon</td></tr>
+<tr><td><b>미래완료</b></td><td><b>by + 미래시점</b> + <b>기간</b> (by next year … for 10 years)</td></tr>
+<tr><td><b>과거완료</b></td><td>과거 두 사건 중 <b>더 먼저</b> 일어난 쪽</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip">
+<div class="t">recently는 양다리</div>
+<b>recently</b>는 현재완료와 과거 <b>둘 다</b> 가능합니다. 반면 <b>lately</b>는 현재완료와 어울립니다.
+</div>
+
+<div class="tip">
+<div class="t">“기간”이 보이면 완료시제</div>
+미래 단서만 있으면 <code>will + 동사원형</code>. 여기에 <b>기간(10 years, three weeks)</b>이 함께 있으면 <code>will have p.p.</code>가 됩니다. 기간 덩어리가 완료시제를 부릅니다.
+</div>
+
+<div class="warn">
+<div class="t">시간·조건 부사절의 현재시제</div>
+<span class="en">By the time Mr. Smith <b>finishes</b> his degree, he <b>will have prepared</b>…</span><br>
+시간·조건의 부사절에서는 <b>미래 내용이라도 현재시제</b>를 씁니다. (4차시에서 재등장)
+</div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="c3">
+<h2 class="ch">03. 형용사 · 부사<small>3차시 / 1:33:06–2:23:13</small></h2>
+
+<div class="key">
+<div class="t">이 파트의 본질</div>
+문법은 쉽습니다. <b>어디에 놓느냐</b>만 알면 끝. 대신 실전에서 틀리는 이유는 대부분 <b>어휘를 몰라서</b>입니다. → 단어 공부가 곧 형용사·부사 점수입니다.
+</div>
+
+<h3>3-1. 형용사의 생김새</h3>
+<div class="formula">-ful · -able/-ible · -ive · -ous · -ic · -al · -y</div>
+
+<h3>3-2. 형용사 자리</h3>
+<div class="tw">
+<table>
+<thead><tr><th class="c">순위</th><th>자리</th><th>예시</th></tr></thead>
+<tbody>
+<tr><td class="c"><b>1위</b></td><td><b>관형명 / 소형명</b> (명사 수식)<br>확장: 관부형명 · 소부형명</td><td><span class="en">a <u>successful</u> day</span></td></tr>
+<tr><td class="c"><b>2위</b></td><td><b>주격 보어</b> (2형식 동사 뒤)</td><td><span class="en">has become <u>expensive</u></span></td></tr>
+<tr><td class="c">3위</td><td><b>목적격 보어</b> (5형식)</td><td><span class="en">found the workshop <u>helpful</u></span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>형식 판별 — 이것만 외우면 됩니다</h4>
+<div class="tw">
+<table>
+<tbody>
+<tr><th style="white-space:nowrap">2형식 대표</th><td><b>be동사</b> · become · remain · seem · appear<br><small>“be동사 나왔다 → 2형식”이 반사적으로 나와야 합니다</small></td></tr>
+<tr><th style="white-space:nowrap">5형식 대표</th><td><b>K F C M</b> — <b>K</b>eep · <b>F</b>ind · <b>C</b>onsider · <b>M</b>ake</td></tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<div class="t">목적격 보어에 명사? 형용사?</div>
+보어에 <b>명사</b>를 쓰려면 목적어와 <b>동격</b>이어야 합니다. “Tyler = happiness”는 성립하지 않으므로 <span class="en">made Tyler <b>happy</b></span>(상태를 나타내는 형용사)가 정답입니다.
+</div>
+
+<div class="warn">
+<div class="t">뒤에서도 수식할 수 있는 형용사 3개</div>
+<b>possible · impossible · available</b> — 앞뒤 수식 모두 가능. 이 셋만 기억하면 틀릴 일이 없습니다.
+</div>
+
+<h3>3-3. 수량형용사 — 100% 암기 구역 <span class="freq">암기</span></h3>
+<div class="tw">
+<table>
+<thead><tr><th>뒤에 오는 명사</th><th>수량형용사</th></tr></thead>
+<tbody>
+<tr><td><b>단수 명사</b></td><td>each · every · another</td></tr>
+<tr><td><b>복수 명사</b></td><td>many · a few · few · a number of · several</td></tr>
+<tr><td><b>불가산 명사</b></td><td>much · little · a little · less · a great deal of</td></tr>
+<tr><td><b>복수 또는 불가산 (복불)</b></td><td><b>all · some · most · a lot of</b></td></tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<div class="t">수량형용사 앞에는 관사를 쓰지 않습니다</div>
+<span class="en">every student</span> (○) / <span class="en">every a student</span> (✕) — 수량형용사가 관사 역할을 대신합니다.
+</div>
+
+<h4>a few vs few / a little vs little</h4>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>가산 복수</th><th>불가산</th><th>뉘앙스</th></tr></thead>
+<tbody>
+<tr><td><b>조금 있는</b> (긍정)</td><td>a few</td><td>a little</td><td>‘a’가 붙으면 긍정</td></tr>
+<tr><td><b>거의 없는</b> (부정)</td><td>few</td><td>little</td><td>‘a’가 없으면 부정</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>a number of vs the number of</h4>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>뒤에 오는 명사</th><th>동사</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td><b>a number of</b> (많은)</td><td>복수명사</td><td><b>복수</b>동사</td><td>수량형용사 → 뒤의 복수명사가 주어</td></tr>
+<tr><td><b>the number of</b> (~의 수)</td><td>복수명사</td><td><b>단수</b>동사</td><td>number가 주어, of구는 전명구(거품)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>예외 — 숫자가 끼면 복수</h4>
+<p><span class="en">every <b>four years</b></span> (4년마다), <span class="en">another <b>three weeks</b></span> (또 다른 3주) — 중간에 숫자가 들어가면 복수명사가 옵니다. <b>기출 정답</b>입니다.</p>
+
+<h3>3-4. 헷갈리는 형용사 어휘</h3>
+<div class="tw">
+<table>
+<thead><tr><th>단어</th><th>뜻</th><th>메모</th></tr></thead>
+<tbody>
+<tr><td><b>considerable</b> / considerate</td><td>상당한 / 사려 깊은</td><td>토익은 <b>considerable</b> 선호. ‘사려 깊은’은 사람의 성격에만</td></tr>
+<tr><td><b>expensive</b> / expansive</td><td>비싼 / 광범위한</td><td>expensive 선호</td></tr>
+<tr><td>favorable / <b>favorite</b></td><td>우호적인 / 가장 좋아하는</td><td>favorite은 <b>명사</b>로도 출제 (That's my favorite.)</td></tr>
+<tr><td>responsive / responsible</td><td>반응하는 / 책임지는</td><td>뒤 전치사로 판단: responsive <b>to</b> / responsible <b>for</b></td></tr>
+<tr><td>successful / successive</td><td>성공적인 / 연속적인</td><td>successive = consecutive (three successive days)</td></tr>
+<tr><td>comparable / comparative</td><td>비슷한 / 비교의</td><td rowspan="2">어휘 문제로 자주 등장</td></tr>
+<tr><td>reliable / reliant</td><td>믿을 만한 / 의존하는</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>3-5. 부사 — 형용사 + ly</h3>
+<div class="warn">
+<div class="t">-ly로 끝나지만 형용사 (필수 암기 4개)</div>
+<b>friendly</b> (친절한) · <b>costly</b> (비싼) · <b>timely</b> (시기적절한) · <b>orderly</b> (질서정연한)<br>
+<small>lovely, lonely 등은 토익에 안 나옵니다. 이 4개만 챙기세요.</small>
+</div>
+
+<h3>3-6. 부사가 들어갈 수 있는 11자리</h3>
+<ol>
+<li>완전한 문장 <b>앞</b> — <span class="en">Unfortunately, …</span></li>
+<li><b>주어와 동사 사이</b></li>
+<li><b>자동사 뒤</b> — <span class="en">arrived promptly</span></li>
+<li><b>[타동사+목적어] 덩어리의 앞 또는 뒤</b> (덩어리 중간은 ✕)</li>
+<li>완전한 문장 <b>뒤</b></li>
+<li><b>have ___ p.p.</b></li>
+<li><b>be ___ p.p.</b></li>
+<li><b>be ___ -ing</b></li>
+<li><b>be ___ 형용사</b></li>
+<li><b>조동사 ___ 동사원형</b></li>
+<li><b>to ___ 동사원형</b> (분리부정사)</li>
+</ol>
+<p>+ 관<b>부</b>형명 · 소<b>부</b>형명 어순도 같은 원리입니다.</p>
+
+<h3>3-7. 헷갈리는 부사 5쌍</h3>
+<div class="tw">
+<table>
+<thead><tr><th>원형</th><th>-ly형</th><th>토익 선호</th></tr></thead>
+<tbody>
+<tr><td><b>hard</b> 열심히/딱딱한</td><td><b>hardly</b> 거의 ~않다</td><td>hardly (부정 해석)</td></tr>
+<tr><td><b>high</b> 높이/높은</td><td><b>highly</b> 매우</td><td><b>highly</b> recommended / regarded / skilled</td></tr>
+<tr><td><b>close</b> 가까이/가까운</td><td><b>closely</b> 면밀히</td><td><b>closely</b> monitor / inspect / related</td></tr>
+<tr><td><b>late</b> 늦게/늦은</td><td><b>lately</b> 최근에</td><td>lately (+ 현재완료)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>빈도부사 — 부정 해석 주의 <span class="freq">최근 정답</span></h4>
+<p>always → usually → often → sometimes → <b>hardly / rarely / seldom / scarcely</b> → never</p>
+<div class="warn">
+<div class="t">not이 없는데 부정으로 해석된다</div>
+<span class="en">You can <b>hardly</b> find any stains…</span> = 얼룩을 거의 찾을 수 없다.<br>
+문장에 not이 없어도 이 단어들 자체가 <b>부정</b>입니다. 최근 정답으로 출제됐습니다.<br>
+<b>위치</b>: <b>비·조 뒤, 일반 앞</b> (be동사·조동사 뒤 / 일반동사 앞)
+</div>
+
+<h4>숫자를 수식하는 부사</h4>
+<p><span class="pill">approximately</span><span class="pill">roughly</span><span class="pill">around</span><span class="pill">almost</span><span class="pill">about</span><span class="pill">nearly</span><span class="pill">over / more than</span><span class="pill">under / less than</span><span class="pill">up to (최대)</span> → 뒤에 숫자가 보이면 정답 후보</p>
+
+<h4>명사구를 수식하는 부사 <span class="freq">고난도</span></h4>
+<p>보통 부사는 명사를 수식하지 못하지만, <b>[관사+명사] 덩어리(명사구)</b>는 수식할 수 있는 부사가 정해져 있습니다.</p>
+<p><span class="pill">mainly</span><span class="pill">largely</span><span class="pill">particularly</span><span class="pill">especially</span><span class="pill">only</span><span class="pill">even</span><span class="pill">originally</span><span class="pill">primarily</span></p>
+<div class="ex"><span class="s">Originally a warehouse for produce, the building is now used as co-housing.</span><span class="k">originally + [a warehouse] 명사구 수식 — 정답으로 자주 출제</span></div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="c4">
+<h2 class="ch">04. 전치사 · 등위접속사 · 부사절 접속사<small>4차시 / 2:23:13–3:16:29</small></h2>
+
+<div class="key">
+<div class="t">이 파트부터는 “암기”입니다</div>
+전접부 문제는 <b>해석으로 절대 못 풉니다</b>. “~에도 불구하고”가 4개 다 나오기 때문입니다. <b>품사(전치사/접속사/부사)를 아는 것</b>만이 유일한 길입니다.
+</div>
+
+<h3>4-1. at / on / in — 개념의 크기</h3>
+<div class="formula">at &lt; on &lt; in</div>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>시간</th><th>장소</th></tr></thead>
+<tbody>
+<tr><th>at</th><td>구체적 <b>시각</b> (4 o'clock)</td><td>점을 찍을 수 있는 <b>지점</b>·주소</td></tr>
+<tr><th>on</th><td><b>몇 월 며칠</b>, 요일 (하루=24시간)</td><td><b>접촉</b> (on a table, on a wall)</td></tr>
+<tr><th>in</th><td><b>월</b>, 계절, 연도</td><td>행정구역·<b>3차원 공간</b> (in Seoul, in the classroom)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<div class="t">실전 빈출은 이 둘</div>
+① <b>on + 날짜</b> &nbsp;② <b>at the end of</b> this year/month/week — 최근 기출 정답입니다.
+</div>
+
+<h3>4-2. 필수 전치사 짝 비교</h3>
+<div class="tw">
+<table>
+<thead><tr><th>짝</th><th>구분 기준</th><th>예시</th></tr></thead>
+<tbody>
+<tr><td><b>after</b> / <b>before</b></td><td>after는 <b>기간·시점 둘 다</b>, before는 <b>시점</b></td><td>after 2 hours / before Friday</td></tr>
+<tr><td><b>until</b> / <b>by</b></td><td><b>until=지속성</b>, <b>by=1회성</b></td><td>open <b>until</b> 9 / submit <b>by</b> April 17</td></tr>
+<tr><td><b>during</b> / <b>for</b></td><td>during + <b>특정 기간의 명사</b><br>for + <b>숫자</b></td><td>during the seminar / for 2 hours</td></tr>
+<tr><td><b>to</b> / <b>from</b></td><td>방향 / 출발</td><td>from 9 to 5 · from bad to worse</td></tr>
+<tr><td><b>through</b> / <b>throughout</b></td><td>관통·수단 / <b>~내내, ~을 통틀어</b></td><td>through email / throughout the weekend</td></tr>
+<tr><td><b>within</b> / <b>without</b></td><td>~이내에 / ~없이</td><td>within 2 weeks · without written consent</td></tr>
+<tr><td><b>between</b> / <b>among</b></td><td><b>둘 다 뒤에 복수명사</b><br>(둘 사이 / 셋 이상)</td><td>between A and B</td></tr>
+<tr><td><b>despite</b> = <b>in spite of</b></td><td>완전 동의어. 형태만 정확히</td><td>despite the bad weather</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn">
+<div class="t">by의 추가 포인트</div>
+<b>by -ing</b> = “~함으로써” — 토익이 매우 좋아하는 관용 표현입니다. (by submitting the form)
+</div>
+<div class="warn">
+<div class="t">among의 함정 용법 <span class="freq">기출</span></div>
+<span class="en">She is <b>among</b> the award winners.</span> = 수상자 <b>중 한 명</b>이다.<br>
+“둘러싸인”만 알고 있으면 이 문장이 틀린 줄 압니다. <b>“~ 중 하나”</b> 용법을 반드시 챙기세요.
+</div>
+
+<h3>4-3. since — 전치사·접속사·부사 다 됨</h3>
+<div class="tw">
+<table>
+<tbody>
+<tr><th>전치사</th><td>since 1999 / since founding the company → <b>현재완료</b>와 짝</td></tr>
+<tr><th>접속사</th><td>① ~이래로 (현재완료) &nbsp; ② <b>~이기 때문에</b> (= because)</td></tr>
+<tr><th>부사</th><td>거의 안 나옴 — 무시해도 됨</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>4-4. 생소하지만 기출로 나온 전치사 <span class="freq">고득점</span></h3>
+<div class="tw">
+<table>
+<thead><tr><th>표현</th><th>뜻</th><th>메모</th></tr></thead>
+<tbody>
+<tr><td><b>underneath</b></td><td>~ 아래에</td><td>최근 기출 정답</td></tr>
+<tr><td><b>because of / due to / owing to / on account of</b></td><td>~때문에</td><td><b>4종 세트 100% 암기</b>. 특히 owing to, on account of가 잘 나옴</td></tr>
+<tr><td><b>as</b></td><td>~로서 (+ 신분·직책)</td><td>접속사도 됨</td></tr>
+<tr><td><b>following</b></td><td>전치사=~후에 / 형용사=다음의</td><td><b>위치로 구분</b>: following the meeting(전치사) vs the following month(형용사)</td></tr>
+<tr><td><b>including</b></td><td>~을 포함하여</td><td rowspan="2">regarding = concerning = about = on = over</td></tr>
+<tr><td><b>regarding / concerning</b></td><td>~에 관하여</td></tr>
+<tr><td><b>notwithstanding</b></td><td>~에도 불구하고</td><td><b>전치사 + 접속부사</b> 둘 다 가능</td></tr>
+<tr><td><b>in case of / in the event of</b></td><td>~의 경우에 대비하여</td><td>-of로 끝나면 전치사</td></tr>
+<tr><td><b>as a result of</b></td><td>~의 결과로</td><td>of가 있으면 전치사</td></tr>
+<tr><td><b>in light of</b></td><td>~을 고려하여</td><td>기출</td></tr>
+<tr><td><b>ahead of</b></td><td>~보다 앞서</td><td>ahead of schedule</td></tr>
+</tbody>
+</table>
+</div>
+<div class="key">
+<div class="t">품사 판별 꿀팁</div>
+<b>-of로 끝나면 전치사</b> (in case <b>of</b>, in the event <b>of</b>, as a result <b>of</b>)<br>
+<b>-that으로 끝나면 접속사</b> (in case <b>that</b>, in the event <b>that</b>, so <b>that</b>)<br>
+길든 짧든 상관없습니다. 끝을 보세요.
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>4-5. 등위접속사</h3>
+<div class="formula">and · but · or · so · yet<br><small>단어↔단어, 구↔구, 절↔절을 <b>대등하게</b> 연결 (병렬 구조)</small></div>
+<div class="warn">
+<div class="t">so는 특별합니다</div>
+<b>so는 절과 절만</b> 연결합니다. 단어끼리는 연결 못 합니다. 그리고 <b>문두에 쓸 수 없습니다</b>.
+</div>
+
+<h4>rather than</h4>
+<ul>
+<li><b>등위접속사</b>로 쓰일 때 → 병렬 구조: <span class="en">prefer to walk rather than run</span></li>
+<li><b>전치사</b>로 쓰일 때 → 뒤에 명사/동명사. <b>instead of를 넣어 말이 되면 전치사</b></li>
+</ul>
+
+<h4>등위 상관접속사 + 수일치</h4>
+<div class="tw">
+<table>
+<thead><tr><th>표현</th><th>뜻</th><th>수일치</th></tr></thead>
+<tbody>
+<tr><td><b>both A and B</b></td><td>A와 B 둘 다</td><td><b>복수</b>동사</td></tr>
+<tr><td>either A or B</td><td>A 또는 B</td><td rowspan="4"><b>B에 맞춤</b></td></tr>
+<tr><td>neither A nor B</td><td>둘 다 아닌</td></tr>
+<tr><td>not only A but (also) B</td><td rowspan="2">A뿐만 아니라 B도</td></tr>
+<tr><td>B as well as A</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>4-6. 부사절 접속사</h3>
+<div class="formula">
+[부사절 접속사 + 주어 + 동사 …] , [주어 + 동사 …]
+<small>앞뒤 위치를 바꿔도 됨. 양쪽 모두 <b>완전한 문장</b></small>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th>의미</th><th>접속사</th><th>전치사도 되는 것</th></tr></thead>
+<tbody>
+<tr><td><b>시간</b></td><td>once, as soon as, after, before, when, as, while, until, since</td><td>after, before, until, since (·during은 전치사만)</td></tr>
+<tr><td><b>조건</b></td><td>if, provided (that), providing (that), assuming that, unless, as long as, in case that, in the event that</td><td>—</td></tr>
+<tr><td><b>이유</b></td><td><b>because · since · as · now that</b></td><td>since, as</td></tr>
+<tr><td><b>양보</b></td><td><b>although · even though · though · even if · while · whereas</b></td><td>—</td></tr>
+<tr><td><b>목적</b></td><td>so that · in order that (+ 조동사 can/may와 잘 어울림)</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="key">
+<div class="t">부사절 접속사 출제 1위</div>
+압도적 1위는 <b>although</b>입니다. 나머지는 어휘 외우듯 뜻만 챙기면 됩니다.
+</div>
+<div class="tip">
+<div class="t">so ~ that vs so that</div>
+<b>so + 형/부 + that</b> = 너무 ~해서 …하다<br>
+<b>so that + 주어 + 동사</b> = ~하도록 (목적)
+</div>
+<div class="warn">
+<div class="t">provided / providing 함정</div>
+<span class="en">provided (that)</span>에서 that이 생략되면 <b>동사나 분사처럼 보입니다</b>. “만약 ~라면”으로 해석되면 접속사입니다.
+</div>
+
+<h3>4-7. 시간·조건 부사절의 현재시제 <span class="freq">필수</span></h3>
+<div class="formula">시간·조건의 부사절에서는 미래 내용이라도 <b>현재시제</b></div>
+<div class="ex"><span class="s">I will share our findings <b>when</b> you <u>call</u> me to the stage.</span><span class="k">will call (✕) → call (○)</span></div>
+
+<div class="tip">
+<div class="t">보너스 — onto는 거의 항상 오답</div>
+선택지에 <b>onto</b>가 보이면 자리만 채우러 온 오답일 가능성이 매우 높습니다. onto는 이동을 나타내는 동사(upload 등)와만 어울립니다.
+</div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="c5">
+<h2 class="ch">05. 명사절 접속사 · 형용사절 접속사(관계대명사)<small>5차시 / 3:16:29–4:03:47</small></h2>
+
+<h3>5-1. 명사절이란?</h3>
+<div class="tw">
+<table>
+<thead><tr><th>이름</th><th>조건</th><th>예</th></tr></thead>
+<tbody>
+<tr><td>명사 <b>단어</b></td><td>한 단어</td><td>Mr. Smith</td></tr>
+<tr><td>명사 <b>구</b></td><td>두 단어 이상 + 주어·동사 <b>없음</b></td><td>collecting stamps</td></tr>
+<tr><td>명사 <b>절</b></td><td>두 단어 이상 + 주어·동사 <b>있음</b></td><td>that he will lead the seminar</td></tr>
+</tbody>
+</table>
+</div>
+<p>명사절이 <b>주어 · 타동사의 목적어 · 전치사의 목적어 · 보어</b> 자리에 들어가고, 그 절을 이끄는 게 <b>명사절 접속사</b>입니다.</p>
+
+<div class="key">
+<div class="t">명접 vs 부접 — 구분법</div>
+<b>부사절</b>: 접속사를 기준으로 <b>앞이 완전한 문장</b> (목적어까지 다 있음)<br>
+<b>명사절</b>: 접속사를 기준으로 <b>앞이 불완전</b> (타동사의 목적어가 비어 있고, 그 자리를 명사절이 채움)
+</div>
+
+<h3>5-2. 명사절 접속사 3인방 — 자리 표</h3>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>뜻</th><th class="c">주어</th><th class="c">타동사<br>목적어</th><th class="c">전치사<br>목적어</th><th class="c">보어</th></tr></thead>
+<tbody>
+<tr><th>that</th><td>~라는 것</td><td class="c">○</td><td class="c">○</td><td class="c"><b>✕</b></td><td class="c">○</td></tr>
+<tr><th>whether</th><td>~인지 아닌지</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td></tr>
+<tr><th>if</th><td>~인지 아닌지</td><td class="c"><b>✕</b></td><td class="c">○</td><td class="c"><b>✕</b></td><td class="c"><b>✕</b></td></tr>
+</tbody>
+</table>
+</div>
+<p>셋 다 뒤에는 <b>완전한 문장</b>이 옵니다. 중요한 건 뜻이 아니라 <b>“어디에 쓸 수 있느냐”</b>입니다.</p>
+
+<div class="tip">
+<div class="t">한 줄 요약</div>
+<b>whether = 관대한 왕</b> (다 됨) · <b>if = 예민한 아이</b> (타동사 목적어만) · <b>that = 전치사만 싫어함</b>
+</div>
+<div class="warn">
+<div class="t">in that / except that는 예외 아님</div>
+이들은 <b>한 덩어리 부사절 접속사</b>입니다. “전치사 + that”이 아니므로 위 규칙과 무관합니다.
+</div>
+
+<h4>whether의 부가 규칙</h4>
+<ul>
+<li><b>or not</b>은 있어도 되고 없어도 됨. <span class="en">whether or not she is…</span>처럼 바로 붙여도 됨</li>
+<li><b>whether A or B</b> = 둘 중 하나 (최근 정답 출제 — either A or B만 알면 함정에 빠짐)</li>
+<li><b>부사절</b>로 쓰이면 “~이든 아니든 상관없이” → 이때는 <b>or not 필수</b></li>
+</ul>
+
+<h4>if의 부가 규칙</h4>
+<ul>
+<li><b>부사절</b>로 쓰이면 “만약 ~라면” + 시간·조건이므로 <b>현재시제</b></li>
+<li><b>문두에 대문자 If</b>로 시작하면 → 명사절 if는 주어 자리에 못 오므로 <b>부사절</b>로 보고 풀면 됩니다</li>
+<li>자주 쓰는 짝: <span class="en">see if · wonder if · check if</span></li>
+</ul>
+
+<h3>5-3. 동격의 that</h3>
+<p><b>명사 + that + 완전한 문장</b> 형태로, 앞 명사의 내용을 그대로 설명합니다.</p>
+<p><span class="pill">the fact that</span><span class="pill">the news that</span><span class="pill">the rumor that</span><span class="pill">the truth that</span><span class="pill">the idea that</span><span class="pill">the suggestion that</span><span class="pill">the opinion that</span><span class="pill">the claim that</span></p>
+
+<div class="key">
+<div class="t">★ 동격의 that vs 관계대명사 that</div>
+둘 다 <b>앞에 명사</b>가 있어서 겉모습이 똑같습니다. 구분은 <b>뒤 문장의 구조</b>로만 합니다.<br>
+<b>동격의 that</b> → 뒤에 <b>완전한</b> 문장<br>
+<b>관계대명사 that</b> → 뒤에 <b>불완전한</b> 문장 (주어나 목적어가 빔)
+</div>
+<div class="ex">
+<span class="s">The rumor that the CEO will resign is not confirmed.</span><span class="k">뒤가 완전 → 동격의 that</span>
+</div>
+<div class="ex">
+<span class="s">The rumor that claims the CEO's resignation …</span><span class="k">주어가 없음(불완전) → 관계대명사 that</span>
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>5-4. 관계대명사 = 접속사 + 대명사</h3>
+<div class="formula">
+<b>후&nbsp;후 · which&nbsp;which · that&nbsp;that · whose&nbsp;whose</b>
+<small>리듬으로 외우세요</small>
+</div>
+<div class="tw">
+<table>
+<thead><tr><th>선행사</th><th class="c">주격</th><th class="c">목적격</th><th class="c">소유격</th></tr></thead>
+<tbody>
+<tr><th>사람</th><td class="c">who</td><td class="c">who(m)</td><td class="c">whose</td></tr>
+<tr><th>사물</th><td class="c">which</td><td class="c">which</td><td class="c">whose</td></tr>
+<tr><th>둘 다</th><td class="c">that</td><td class="c">that</td><td class="c">—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>격 판별 — 뒤 문장의 어순만 보면 됩니다</h4>
+<div class="tw">
+<table>
+<thead><tr><th>격</th><th>뒤 문장</th></tr></thead>
+<tbody>
+<tr><td><b>주격</b></td><td>주어가 없고 <b>동사로 시작</b> (불완전)</td></tr>
+<tr><td><b>목적격</b></td><td>주어 + <b>타동사</b> 뒤에 목적어가 없음 (불완전)</td></tr>
+<tr><td><b>소유격</b></td><td><b>완전한 문장</b> + 주어 자리가 <b>무관사 명사</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="key">
+<div class="t">★ 소유격 관계대명사를 잡아내는 3가지 신호</div>
+① 뒤 주어가 <b>관사 없는 명사</b>로 시작한다<br>
+② 주어 + <b>1형식·2형식 동사</b>가 나온다 → 목적격의 전제(타동사)가 깨지므로 소유격<br>
+③ <b>선행사 + “의” + 뒤 주어</b>로 붙여 해석했을 때 <b>자연스러우면 소유격</b><br>
+<small>예) “Dr. Parker<b>의</b> 연구는 국제적 인정을 얻었다” → 자연스러움 → whose</small>
+</div>
+
+<h4>수일치 · 생략</h4>
+<ul>
+<li><b>주격 관계대명사 뒤 동사</b>는 <b>선행사</b>에 수일치 → <b>those who + 복수동사</b> / <b>anyone who + 단수동사</b></li>
+<li><b>주격</b> 관계대명사는 단독 생략 ✕ → <b>be동사와 함께 동반 생략</b> (여기서 분사가 나옵니다)</li>
+<li><b>목적격</b> 관계대명사는 <b>단독 생략 ○</b> → 명사 뒤에 또 명사가 오면 생략을 의심</li>
+</ul>
+
+<h4>추가 포인트</h4>
+<div class="warn">
+<div class="t">① 콤마 뒤에 that ✕</div>
+<b>that은 콤마 알레르기</b>입니다. 콤마가 보이면 that부터 소거하세요.
+</div>
+<div class="warn">
+<div class="t">② 삽입절이 있으면 주격</div>
+<span class="en">the accountant <b>who</b> I believe is qualified…</span><br>
+<span class="en">I think / I believe / I suppose</span> 같은 삽입절은 없는 셈 치고 보세요. 목적격이 아니라 <b>주격</b>이 정답입니다.
+</div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="c6">
+<h2 class="ch">06. 접속부사 · 전접부 총정리<small>6차시 / 4:03:47–4:32:25</small></h2>
+
+<h3>6-1. 접속부사는 결국 “부사”다</h3>
+<div class="key">
+<div class="t">호박고구마 = 고구마</div>
+접속<b>부사</b>는 뒤에 붙은 게 본체입니다. 즉 <b>부사</b>입니다. 접속사가 아니므로 <b>절과 절을 문법적으로 연결하지 못합니다</b>.
+</div>
+<div class="formula">
+[완전한 문장] <b>.</b> &nbsp; 접속부사 <b>,</b> &nbsp; [완전한 문장]
+<small>마침표(또는 세미콜론) + 접속부사 + 콤마 — 이 모양이 핵심</small>
+</div>
+
+<h3>6-2. 접속부사 종류</h3>
+<div class="tw">
+<table>
+<thead><tr><th>의미</th><th>접속부사</th></tr></thead>
+<tbody>
+<tr><td><b>역접</b></td><td>however, on the contrary, on the other hand, conversely, <b>nevertheless</b>, <b>nonetheless</b>, <b>notwithstanding</b>, otherwise, even so</td></tr>
+<tr><td><b>결과</b></td><td>therefore, thus, hence, <b>as a result</b>, accordingly, consequently</td></tr>
+<tr><td><b>예시</b></td><td>for example, for instance</td></tr>
+<tr><td><b>부연·추가</b></td><td>besides, in addition, moreover, furthermore</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn">
+<div class="t">★ 문제는 항상 이렇게 나옵니다</div>
+선택지에 <b>해석이 똑같은 4개</b>를 넣습니다. 예: despite(전치사) / although(부사절 접속사) / nevertheless(접속부사) …<br>
+→ 해석은 버리고 <b>구조</b>를 보세요.<br>
+· 뒤에 <b>명사만</b> 있다 → <b>전치사</b><br>
+· 뒤에 <b>주어+동사</b>가 이어진다 → <b>부사절 접속사</b><br>
+· 앞에 <b>마침표</b>, 뒤에 <b>콤마+주어+동사</b> → <b>접속부사</b>
+</div>
+<div class="tip">
+<div class="t">as a result vs as a result of</div>
+<b>of가 있으면 전치사</b>(뒤에 명사), <b>of가 없으면 접속부사</b>. 이 한 글자가 정답을 가릅니다.
+</div>
+<p>접속부사는 <b>Part 6의 꽃</b>이지만, 최근에는 <b>Part 5</b>에서도 정답으로 출제됩니다.</p>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>6-3. 전접부 총정리 지도 <span class="freq">핵심</span></h3>
+<p>이 표가 머릿속에서 지도처럼 왔다 갔다 해야 “전접부를 안다”고 할 수 있습니다.</p>
+<div class="tw">
+<table>
+<thead><tr><th>품사</th><th>뒤에 오는 것</th><th>형태</th></tr></thead>
+<tbody>
+<tr><td><b>전치사</b></td><td>명사 / 동명사</td><td>모양 1개</td></tr>
+<tr><td><b>등위접속사</b></td><td>대등한 것 (병렬 구조)</td><td>모양 1개</td></tr>
+<tr><td><b>부사절 접속사</b></td><td>완전한 절 ↔ 완전한 절</td><td>모양 2개 (앞/뒤 위치 교환)</td></tr>
+<tr><td><b>형용사절 접속사</b><br>(관계대명사)</td><td>주격·목적격 → <b>불완전</b><br>소유격 → <b>완전</b></td><td>모양 3개</td></tr>
+<tr><td><b>명사절 접속사</b></td><td>주어 / 타목 / 전목 / 보어 자리</td><td>모양 4개</td></tr>
+<tr><td><b>접속부사</b></td><td>완전한 문장 <b>.</b> ___ <b>,</b> 완전한 문장</td><td>부사 역할</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>의미가 같은데 품사가 다른 것들 — 최종 비교표</h4>
+<div class="tw">
+<table>
+<thead><tr><th>의미</th><th>전치사</th><th>부사절 접속사</th><th>접속부사</th></tr></thead>
+<tbody>
+<tr><td><b>~때문에</b></td><td>because of, due to,<br>owing to, on account of</td><td>because, since,<br>as, now that</td><td>—</td></tr>
+<tr><td><b>~에도 불구하고</b></td><td>despite, in spite of,<br>notwithstanding</td><td>although, even though,<br>though, even if, while, whereas</td><td>nevertheless, nonetheless,<br>notwithstanding, even so</td></tr>
+<tr><td><b>그래서/그러므로</b></td><td>as a result <b>of</b></td><td>so (등위)</td><td>therefore, thus,<br><b>as a result</b>, consequently</td></tr>
+<tr><td><b>그러나</b></td><td>—</td><td>but (등위)</td><td>however</td></tr>
+<tr><td><b>~하는 동안</b></td><td>during, for</td><td>while</td><td>—</td></tr>
+<tr><td><b>전/후</b></td><td>after, following,<br>before, prior to</td><td>after, before</td><td>—</td></tr>
+<tr><td><b>~의 경우에</b></td><td>in case <b>of</b>,<br>in the event <b>of</b></td><td>in case <b>that</b>,<br>in the event <b>that</b></td><td>—</td></tr>
+<tr><td><b>~하기 위해</b></td><td>—</td><td>so that + 주어+동사<br>in order that + 주어+동사</td><td>(to부정사)<br>so as to do / in order to do</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="c7">
+<h2 class="ch">07. to부정사 · 동명사 · 분사<small>7차시 / 4:32:25–5:19:12</small></h2>
+
+<div class="key">
+<div class="t">준동사 = 준회원</div>
+정회원(정동사)이 아닌 <b>준</b>회원. 동사에서 모양이 나오지만 동사 역할은 못 합니다.<br>
+<b>to부정사</b> → 명사·형용사·부사 역할 <b>다 함</b> (그래서 “정할 수 없다 = 부정사”)<br>
+<b>동명사</b> → 명사 역할<br>
+<b>분사</b> → <b>형용사</b> 역할
+</div>
+
+<h3>7-1. to부정사 ① 명사적 용법</h3>
+<p>주어 · 목적어 · 보어 자리. 주어로 쓰이면 <b>단수 취급</b>.</p>
+<h4>가주어 진주어</h4>
+<div class="formula">It is + 형용사 + <b>to 동사원형</b><small>영어는 머리가 큰 걸 싫어합니다. (의미상 주어는 for + 목적격)</small></div>
+<p>자주 쓰이는 형용사: difficult, easy, important, necessary, essential, convenient</p>
+
+<h4>★ to부정사를 목적어로 취하는 3형식 동사 — “얼굴 그리기” 암기법</h4>
+<div class="tw">
+<table>
+<thead><tr><th>부위</th><th>동사</th></tr></thead>
+<tbody>
+<tr><td>눈</td><td>aim to, hope to, need to</td></tr>
+<tr><td>코</td><td>fail to</td></tr>
+<tr><td>입</td><td>want to, wish to, would like to, plan to</td></tr>
+<tr><td>귀</td><td>promise to, pretend to, desire to, decide to, determine to, demand to, decline to</td></tr>
+<tr><td>머리카락</td><td>learn to, refuse to, manage to, strive to, swear to, seek to</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>★★ to부정사를 목적격 보어로 취하는 5형식 동사</h4>
+<p><span class="pill">require</span><span class="pill">remind</span><span class="pill">invite</span><span class="pill">expect</span><span class="pill">enable</span><span class="pill">encourage</span><span class="pill">permit</span><span class="pill">advise</span><span class="pill">ask</span><span class="pill">allow</span> + 목적어 + <b>to do</b></p>
+<div class="key">
+<div class="t">실제 출제는 “수동태 + to부정사”가 훨씬 많습니다</div>
+<span class="en"><b>be required to do</b> · be reminded to do · be invited to do · be expected to do · be asked to do · be allowed to do · be advised to do</span><br>
+빈칸 뒤에 <code>to + 동사원형</code>이면 이 패턴을 먼저 떠올리세요.
+</div>
+
+<h3>7-2. to부정사 ② 형용사적 용법</h3>
+<p><b>뒤에서 앞의 명사를 수식</b>합니다. to부정사의 수식을 즐겨 받는 명사:</p>
+<p><span class="pill">way to</span><span class="pill">plan to</span><span class="pill">ability to</span><span class="pill">chance to</span><span class="pill">opportunity to</span><span class="pill">time to</span><span class="pill">need to</span><span class="pill">effort to</span><span class="pill">right to</span><span class="pill">decision to</span><span class="pill">intention to</span><span class="pill">authority to</span></p>
+
+<h3>7-3. to부정사 ③ 부사적 용법 <span class="freq">실전 1위</span></h3>
+<div class="formula">to + 동사원형 = <b>~하기 위해서</b> (목적)</div>
+<p>문장 앞·뒤 어디든 올 수 있습니다. 같은 뜻: <b>in order to do</b> · <b>so as to do</b><br>
+↔ 비교 대상: <b>so that / in order that + 주어 + 동사</b> (부사절 접속사)</p>
+<div class="tip">
+<div class="t">시험에서</div>
+<b>so as to</b>, <b>in order to</b>가 보이면 뒤에 <b>동사원형</b>이 왔는지부터 확인하세요.
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>7-4. 동명사</h3>
+<p>명사 역할: 주어 · <b>타동사의 목적어</b> · <b>전치사의 목적어</b> · 보어<br>
+(to부정사와 달리 <b>전치사 뒤</b>에 올 수 있는 것이 결정적 차이)</p>
+
+<h4>★ 동명사를 목적어로 취하는 3형식 동사 — “메가패스 파르닥” 암기법</h4>
+<div class="tw">
+<table>
+<tbody>
+<tr><th>메</th><td><b>m</b>ind 꺼리다</td></tr>
+<tr><th>가</th><td><b>g</b>ive up 포기하다</td></tr>
+<tr><th>패</th><td><b>p</b>ostpone / <b>p</b>ut off 미루다, <b>p</b>ractice 연습하다</td></tr>
+<tr><th>스</th><td><b>s</b>uggest 제안하다</td></tr>
+<tr><th>파</th><td><b>f</b>inish 끝내다</td></tr>
+<tr><th>르</th><td><b>r</b>ecommend 추천하다</td></tr>
+<tr><th>닥</th><td><b>d</b>eny 부인하다, <b>a</b>void 피하다, <b>c</b>onsider 고려하다, <b>e</b>njoy 즐기다, <b>a</b>dmit 인정하다</td></tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<div class="t">뉘앙스로 보조 기억</div>
+<b>to부정사 = 미래 지향</b> (plan, hope, aim, want)<br>
+<b>동명사 = 과거·습관·부정적</b> (mind, give up, deny, avoid, enjoy…)<br>
+단, 최종 판단은 <b>암기</b>입니다.
+</div>
+<div class="warn">
+<div class="t">consider 주의</div>
+consider는 5형식(KFC)로도 쓰입니다. 하지만 <b>3형식</b>으로 목적어를 물으면 무조건 <b>-ing</b>입니다.
+</div>
+
+<h4>동명사 관용 표현 (to가 전치사인 것 주의)</h4>
+<p><span class="pill">be committed to -ing</span><span class="pill">be dedicated to -ing</span><span class="pill">be devoted to -ing</span><span class="pill">look forward to -ing</span><span class="pill">contribute to -ing</span><span class="pill">object to -ing</span><span class="pill">be used to -ing</span><span class="pill">go -ing</span><span class="pill">spend 시간/돈 -ing</span><span class="pill">be busy -ing</span><span class="pill">feel like -ing</span><span class="pill">be worth -ing</span><span class="pill">have difficulty (in) -ing</span><span class="pill">It is no use -ing</span></p>
+<div class="warn">
+<div class="t">여기가 짜증나는 이유</div>
+<code>to</code>가 <b>to부정사의 to</b>인지 <b>전치사 to</b>인지 구분할 방법은 <b>기억력뿐</b>입니다. 외운 사람만 -ing를 씁니다.
+</div>
+
+<h4>동명사 vs 명사</h4>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>동명사</th><th>명사</th></tr></thead>
+<tbody>
+<tr><th>앞에 관사</th><td class="c">✕</td><td class="c">○</td></tr>
+<tr><th>목적어를 가짐</th><td class="c">○ (동사 성격 유지)</td><td class="c">✕</td></tr>
+<tr><th>수식하는 품사</th><td class="c"><b>부사</b></td><td class="c"><b>형용사</b></td></tr>
+</tbody>
+</table>
+</div>
+<div class="ex"><span class="s">by <b>carefully</b> reviewing the data</span><span class="k">동명사 → 부사가 수식</span></div>
+<div class="ex"><span class="s">with <b>careful</b> review</span><span class="k">명사 → 형용사가 수식</span></div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>7-5. 분사 = 형용사</h3>
+<div class="formula">
+현재분사(-ing) = <b>능동</b> “~하는” &nbsp;&nbsp;|&nbsp;&nbsp; 과거분사(p.p.) = <b>수동</b> “~된”
+</div>
+
+<h4>① 전치 수식 (앞에서 명사 수식)</h4>
+<div class="key">
+<div class="t">푸는 법</div>
+<b>수식받는 명사를 주어처럼</b>, <b>분사를 동사처럼</b> 놓고 해석해 보세요.<br>
+“소녀가 <b>춤추는</b> 거다” → <span class="en">a dancing girl</span><br>
+“업무가 <b>할당되는</b> 거다” → <span class="en">an assigned task</span>
+</div>
+
+<h4>② 후치 수식 (뒤에서 명사 수식)</h4>
+<div class="key">
+<div class="t">1초 공식</div>
+분사 <b>뒤에 딸려온 식구</b>를 보세요.<br>
+· 뒤에 <b>명사(목적어)</b> → <b>-ing</b><br>
+· 뒤에 <b>전치사구</b> → <b>p.p.</b>
+</div>
+<div class="ex"><span class="s">a party <b>inviting</b> all executives</span><span class="k">뒤에 명사 → -ing</span></div>
+<div class="ex"><span class="s">the policies <b>revised</b> by the expert</span><span class="k">뒤에 전치사구 → p.p.</span></div>
+<p><small>※ 원리: <span class="en">a party <s>which is</s> inviting…</span> — 주격 관계대명사 + be동사가 동반 생략된 형태입니다.</small></p>
+
+<div class="warn">
+<div class="t">예외 — 자동사는 무조건 -ing</div>
+자동사는 애초에 수동태가 없으므로 p.p.가 나올 수 없습니다. 뒤에 전치사구가 와도 <b>-ing</b>입니다.<br>
+<b>rising · remaining · growing · existing · participating · specializing · arriving</b>
+</div>
+
+<h4>③ -ing / p.p. 형태로 굳어진 형용사 <span class="freq">100% 암기</span></h4>
+<div class="tw">
+<table>
+<thead><tr><th>-ing 형</th><th>p.p. 형</th></tr></thead>
+<tbody>
+<tr><td>leading 선도하는</td><td>detailed 상세한</td></tr>
+<tr><td>existing 기존의</td><td>written 서면의</td></tr>
+<tr><td>lasting 지속되는 (lasting impression)</td><td>designated 지정된</td></tr>
+<tr><td>promising 유망한</td><td>skilled 숙련된</td></tr>
+<tr><td>demanding 요구가 많은</td><td>distinguished 저명한</td></tr>
+<tr><td><b>missing</b> 행방불명된</td><td>accomplished 기량이 뛰어난</td></tr>
+<tr><td>emerging 신흥의</td><td>renowned 명성 있는</td></tr>
+<tr><td>upcoming 다가오는</td><td>damaged 손상된</td></tr>
+<tr><td>rewarding 보람 있는</td><td>customized 맞춤형의</td></tr>
+</tbody>
+</table>
+</div>
+<p><small>※ <b>missing luggage</b>는 공식대로면 p.p.여야 하지만 굳어진 형용사라 -ing입니다. 그래서 암기가 필요합니다.</small></p>
+
+<h4>④ 감정 형용사</h4>
+<div class="formula">
+사물 → 감정을 <b>유발</b> → <b>-ing</b> &nbsp;&nbsp;|&nbsp;&nbsp; 사람 → 감정을 <b>느낌(당함)</b> → <b>p.p.</b>
+</div>
+<div class="warn">
+<div class="t">보어 자리의 함정</div>
+<b>주격 보어</b>는 <b>주어</b>를 보고 판단, <b>목적격 보어</b>는 <b>목적어</b>를 보고 판단합니다.<br>
+<span class="en">People considered the workshop <b>interesting</b>.</span> → 목적어가 workshop(사물) → <b>-ing</b>
+</div>
+
+<h3>7-6. 동명사 vs 현재분사 (같은 -ing)</h3>
+<div class="tw">
+<table>
+<thead><tr><th></th><th>동명사</th><th>현재분사</th></tr></thead>
+<tbody>
+<tr><th>역할</th><td>명사 (주어·목적어·보어)</td><td>형용사 (명사 수식·보어)</td></tr>
+<tr><th>앞의 관사</th><td>✕</td><td>○ (관형명 어순)</td></tr>
+<tr><th>해석</th><td>~하는 <b>것</b></td><td>~하<b>는</b> (능동)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="ex"><span class="s">My hobby <b>is playing</b> the piano.</span><span class="k">“내 취미 = 피아노 치는 것” 동격 성립 → 2형식 보어 → 동명사</span></div>
+<div class="ex"><span class="s">Toby <b>is playing</b> the piano.</span><span class="k">“Toby = 피아노 치는 것”은 성립 ✕ → 현재진행 → 분사</span></div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="c8">
+<h2 class="ch">08. 분사구문 · 비교구문<small>8차시 / 5:19:12–5:53:35</small></h2>
+
+<h3>8-1. 분사구문 만드는 법</h3>
+<p>부사절 [접속사 + 주어1 + 동사1 …] , [주어2 + 동사2 …]를 짧게 줄인 것입니다.</p>
+<div class="tw">
+<table>
+<thead><tr><th class="c">순서</th><th>규칙</th></tr></thead>
+<tbody>
+<tr><td class="c">1</td><td><b>접속사 생략</b> — 단, <b>의미를 명확히 하려고 남겨두는 경우가 매우 많음</b></td></tr>
+<tr><td class="c">2</td><td>주어1 = 주어2 이면 <b>주어1 생략</b> (다르면 그대로 둠)</td></tr>
+<tr><td class="c">3</td><td>시제가 같으면 <b>동사1을 원형+ing</b>로 → <b>being은 생략 가능</b> → 그래서 p.p.만 남음</td></tr>
+<tr><td class="c">4</td><td>앞 시제가 더 앞서면 having p.p. / having been p.p. <span style="color:var(--muted)">(토익 출제 ✕)</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="ex">
+<span class="s">After they received positive feedback, they decided to …</span><br>
+<span class="s">→ <b>Receiving</b> positive feedback, they decided to …</span>
+</div>
+<div class="ex">
+<span class="s">As a report was submitted on time, it became a valuable resource.</span><br>
+<span class="s">→ <b>Submitted</b> on time, it became a valuable resource.</span><span class="k">being 생략</span>
+</div>
+
+<h3>8-2. 분사구문 문제 푸는 법</h3>
+<div class="key">
+<div class="t">방법 ① 주절의 주어로 판단</div>
+분사구문에 주어가 없다는 건 <b>주절의 주어와 같다</b>는 뜻입니다.<br>
+그 주어가 <b>능동적으로 하면 -ing</b>, <b>수동적으로 당하면 p.p.</b>
+</div>
+<div class="key">
+<div class="t">방법 ② (더 빠름) 뒤에 딸려온 것 보기</div>
+뒤에 <b>명사</b> → <b>-ing</b> &nbsp;|&nbsp; 뒤에 <b>전치사구·부사</b> → <b>p.p.</b><br>
+<small>단, <b>자동사</b>는 예외 없이 <b>-ing</b> (arriving at the station)</small>
+</div>
+
+<h3>8-3. 분사구문 기출 관용 표현 <span class="freq">암기</span></h3>
+<div class="tw">
+<table>
+<thead><tr><th>패턴</th><th>표현</th></tr></thead>
+<tbody>
+<tr><td><b>unless otherwise + p.p.</b><br><small>달리 ~되지 않는 한</small></td><td>unless otherwise <b>mentioned / stated / indicated / instructed / noted / agreed / designated / directed</b></td></tr>
+<tr><td><b>as + p.p.</b><br><small>~된 대로</small></td><td>as <b>discussed / scheduled / requested / indicated / stated / planned / directed / expected</b></td></tr>
+<tr><td><b>while + 형용사/전치사구</b></td><td>while <b>on duty</b> 근무 중에 · while <b>on a visit</b> 방문 중에</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip">
+<div class="t">구조 분석이 핵심입니다</div>
+주어가 나왔다고 바로 동사를 찾지 마세요. <b>접속사가 1개면 동사는 2개</b>입니다. 이미 동사 2개가 있으면 그 빈칸은 <b>동사 자리가 아니라 분사 자리</b>입니다.
+</div>
+<div class="tip">
+<div class="t">when + -ing는 전치사가 아닙니다</div>
+<span class="en">when submitting concerns…</span> — when은 전치사가 없으므로 이건 <b>분사구문</b>입니다.
+</div>
+
+<hr style="border:none;border-top:1px solid var(--line);margin:40px 0">
+
+<h3>8-4. 비교구문 — 기본 형태 만들기</h3>
+<div class="tw">
+<table>
+<thead><tr><th>유형</th><th>비교급</th><th>최상급</th></tr></thead>
+<tbody>
+<tr><td>기본</td><td>-er</td><td>-est</td></tr>
+<tr><td>-e로 끝남</td><td>-r</td><td>-st</td></tr>
+<tr><td>자음+모음+자음</td><td>자음 반복 + -er</td><td>자음 반복 + -est</td></tr>
+<tr><td>-y로 끝남</td><td>y→i + -er (happier)</td><td>y→i + -est</td></tr>
+<tr><td>2음절 이상 (-ful, -ous, -ive…)</td><td>more ~</td><td>the most ~</td></tr>
+<tr><td>3음절 이상 / -ly 부사</td><td>more ~</td><td>(the) most ~</td></tr>
+<tr><td colspan="3"><b>불규칙</b>: good–better–best / bad–worse–worst / many·much–more–most / little–less–least</td></tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<div class="t">음절 세는 법 + 주의점</div>
+음절은 <b>허밍</b>으로 세면 쉽습니다. (expensive → 음·음·음 = 3음절)<br>
+<b>형용사</b> 최상급 앞에는 the를 붙이지만, <b>부사</b> 최상급 앞에는 the를 붙이지 않습니다.
+</div>
+
+<h3>8-5. 원급 (출제 ↓)</h3>
+<div class="formula">as + <b>형용사 / 부사</b> + as</div>
+<div class="key">
+<div class="t">푸는 법</div>
+<b>as ~ as를 지우고</b> 문장 구조를 보세요. 그 자리가 보어 자리면 형용사, 부사 자리면 부사입니다.
+</div>
+<ul>
+<li><b>as many + 복수명사 + as</b> / <b>as much + 불가산명사 + as</b> → 명사가 들어가는 예외 (기출)</li>
+<li>원급 강조 부사: <b>just, almost, nearly, virtually, practically</b> (출제 드묾)</li>
+</ul>
+
+<h3>8-6. 비교급 (비교구문 출제 1위)</h3>
+<div class="formula">more + 형용사/부사 + than &nbsp;·&nbsp; -er + than</div>
+<p>풀이법은 원급과 같습니다 — <b>more와 than을 지우고 자리를 보세요.</b></p>
+
+<h4>비교급 앞에 the를 쓰는 예외 2가지</h4>
+<ul>
+<li><b>the 비교급 ~, the 비교급 …</b> (~할수록 더 …하다) — <span class="en">The sooner, the better.</span></li>
+<li><b>of the two</b> (둘 중에) — <span class="en">John is <b>the more</b> experienced of the two managers.</span></li>
+</ul>
+
+<div class="key">
+<div class="t">★ 비교급 강조 부사 — “어랏, 이거 뭐야” 암기법</div>
+<div style="font-size:19px;font-weight:800;text-align:center;margin:8px 0">
+<b>e</b>ven &nbsp;·&nbsp; <b>a lot</b> &nbsp;·&nbsp; <b>much</b> &nbsp;·&nbsp; <b>far</b> &nbsp;·&nbsp; still
+</div>
+비교급이 이미 완성돼 있는데 그 앞이 빈칸이면 → 이 중 하나가 정답입니다. (very는 ✕)
+</div>
+
+<h3>8-7. 최상급</h3>
+<div class="formula">
+the / 소유격 + 형용사 최상급 + 명사
+<small>the best seller · <b>my best friend</b> — the 대신 소유격도 가능 (기출 포인트)</small>
+</div>
+<div class="formula">
+one of the + 최상급 + <b>복수명사</b>
+<small>“가장 ~한 것들 중 하나” — 복수명사가 오는지 꼭 확인</small>
+</div>
+<p><b>최상급 강조 부사</b>: <span class="pill">by far</span><span class="pill">so far</span><span class="pill">yet</span><span class="pill">quite</span> — 비교급 강조만큼 자주는 아니지만 알아두면 좋습니다.</p>
+</section>
+
+<!-- ================= 9 ================= -->
+<section id="c9">
+<h2 class="ch">09. 암기 카드 · 백지 테스트<small>시험 직전 30분용</small></h2>
+
+<div class="key">
+<div class="t">공부법</div>
+A4 용지를 꺼내서 아래 항목의 <b>제목만 보고</b> 내용을 적어보세요. 외운 걸 테스트하지 않으면 외웠는지 알 수 없습니다.
+</div>
+
+<h3>백지 테스트 체크리스트</h3>
+<div class="tw">
+<table>
+<thead><tr><th class="c">✓</th><th>항목</th><th>단서</th></tr></thead>
+<tbody>
+<tr><td class="c">☐</td><td>명사 어미 7개</td><td>-tion, -sion, -ment, -ness, -ty, -ance, -ence</td></tr>
+<tr><td class="c">☐</td><td>명사 자리 공식 5개</td><td>관___전 / 전___전 / 관형명 / 수량형용사+명사 / 복합명사</td></tr>
+<tr><td class="c">☐</td><td>불가산 명사 12개</td><td>information, advice, merchandise …</td></tr>
+<tr><td class="c">☐</td><td>사람 vs 사물 명사 짝</td><td>applicant/application, architect/architecture …</td></tr>
+<tr><td class="c">☐</td><td>-ive인데 명사</td><td><b>initiative</b>, alternative, objective, representative</td></tr>
+<tr><td class="c">☐</td><td>동사 문제 푸는 순서</td><td><b>자리 → 가짜 → 수 → 태 → 시제</b></td></tr>
+<tr><td class="c">☐</td><td>단수 동사 받는 주어 5가지</td><td>단수 · 불가산 · to부정사 · 동명사 · that절</td></tr>
+<tr><td class="c">☐</td><td>be+p.p.+전치사 순서</td><td><b>at · with · in · for · as · on</b></td></tr>
+<tr><td class="c">☐</td><td>be + p.p. + to do 패턴</td><td>be required/asked/allowed/advised/expected to do</td></tr>
+<tr><td class="c">☐</td><td>시제 단서표</td><td>since→현재완료, ago→과거, shortly→미래, by+시점+기간→미래완료</td></tr>
+<tr><td class="c">☐</td><td>2형식 5개 / 5형식 4개</td><td>be, become, remain, seem, appear / <b>KFC</b>M</td></tr>
+<tr><td class="c">☐</td><td>수량형용사 4분류</td><td>단수 / 복수 / 불가산 / <b>복불</b>(all, some, most, a lot of)</td></tr>
+<tr><td class="c">☐</td><td>-ly인데 형용사 4개</td><td>friendly, costly, timely, orderly</td></tr>
+<tr><td class="c">☐</td><td>부사 11자리</td><td>문장 앞/뒤, 주어-동사 사이, be___p.p. …</td></tr>
+<tr><td class="c">☐</td><td>명사구 수식 부사</td><td>mainly, largely, particularly, especially, only, even, originally</td></tr>
+<tr><td class="c">☐</td><td>~때문에 전치사 4개</td><td>because of, due to, owing to, on account of</td></tr>
+<tr><td class="c">☐</td><td>until vs by</td><td>지속성 vs 1회성</td></tr>
+<tr><td class="c">☐</td><td>during vs for</td><td>특정 기간 명사 vs 숫자</td></tr>
+<tr><td class="c">☐</td><td>상관접속사 수일치</td><td>both A and B만 복수, 나머지는 B에 맞춤</td></tr>
+<tr><td class="c">☐</td><td>that / whether / if 자리표</td><td>that은 전목✕, if는 타목만</td></tr>
+<tr><td class="c">☐</td><td>관계대명사 표</td><td><b>후후 · which which · that that · whose whose</b></td></tr>
+<tr><td class="c">☐</td><td>소유격 관계대명사 3신호</td><td>무관사 명사 / 1·2형식 동사 / “의” 넣어 자연스러움</td></tr>
+<tr><td class="c">☐</td><td>전접부 총정리 비교표</td><td>같은 뜻 × 다른 품사 (전치사/부사절/접속부사)</td></tr>
+<tr><td class="c">☐</td><td>to부정사 3형식 동사</td><td>얼굴 그리기 (aim/hope/need – fail – want/wish/plan …)</td></tr>
+<tr><td class="c">☐</td><td>동명사 3형식 동사</td><td><b>메가패스 파르닥</b></td></tr>
+<tr><td class="c">☐</td><td>동명사 관용 표현 (to+-ing)</td><td>be committed/dedicated to, look forward to, contribute to …</td></tr>
+<tr><td class="c">☐</td><td>분사 후치 수식 공식</td><td>뒤 명사→-ing / 뒤 전치사구→p.p. / 자동사→-ing</td></tr>
+<tr><td class="c">☐</td><td>굳어진 형용사</td><td>leading, existing, lasting, missing / detailed, written, designated …</td></tr>
+<tr><td class="c">☐</td><td>분사구문 관용 표현</td><td>unless otherwise p.p. / as p.p. / while on duty</td></tr>
+<tr><td class="c">☐</td><td>비교급 강조 부사</td><td><b>even, a lot, much, far, still</b></td></tr>
+<tr><td class="c">☐</td><td>one of the + 최상급 + 복수명사</td><td>the 대신 소유격도 가능</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>“이건 무조건 챙긴다” 최근 기출 포인트</h3>
+<ul>
+<li><b>initiative</b> (명사) — -ive 함정</li>
+<li><b>his</b>를 소유대명사(“그의 것”)로 쓰는 문제</li>
+<li><b>correspondent</b> (통신원) 부활</li>
+<li><b>orderly</b> — -ly 형용사</li>
+<li><b>at the end of</b> this year/month/week</li>
+<li><b>underneath</b>, <b>owing to</b>, <b>on account of</b>, <b>notwithstanding</b></li>
+<li><b>among</b> = “~ 중 하나”</li>
+<li><b>whether A or B</b> (either A or B만 알면 함정)</li>
+<li><b>hardly / rarely / seldom</b> — not 없는 부정</li>
+<li><b>permit + 목적어 + to do</b> (to부정사 부활)</li>
+<li><b>promising</b>, <b>emerging</b> — 굳어진 -ing 형용사</li>
+<li><b>the 비교급 ~, the 비교급 …</b> 부활</li>
+</ul>
+
+<div class="ok">
+<div class="t">마지막으로</div>
+전접부는 <b>한 번에 절대 안 외워집니다</b>. 배속으로 여러 번 회독하고, 백지 테스트를 두 번만 해보세요. 문법에서 흔들리지 않으면 나머지는 어휘·독해 싸움입니다.
+</div>
+</section>
+
+<footer>
+서아쌤 유튜브 영문법 시리즈(8차시, 총 5:53:35) 강의 내용을 학습용으로 정리한 노트입니다.<br>
+원본 정리 파일: <code>서아쌤_스크립트_정리.md</code> (타임스탬프 정규화 완료)
+</footer>
+
+</div>
+</body>
+</html>
