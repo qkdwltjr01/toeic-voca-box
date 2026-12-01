@@ -1427,6 +1427,11 @@ function defaultState() {
 let S = loadState() || defaultState();
 // forward-compat: fill any missing settings keys
 S.settings = Object.assign(defaultState().settings, S.settings || {});
+/* 시험일이 이미 지난 채로 남아 있으면(예전 토익 9.06·10.31 설정, 또는 기본값) 이번 시험일 12.27로 맞춘다.
+   D-0으로 굳어 하루 몫이 계산되지 않던 것을 막는다. 12.27이 지나면 건드리지 않는다. */
+const EXAM_THIS = "2026-12-27";
+function fixExamDate(st) { const t = dayKey(); if (t <= EXAM_THIS && (!st.settings.examDate || st.settings.examDate < t)) { st.settings.examDate = EXAM_THIS; return true; } return false; }
+fixExamDate(S);
 S.cards = S.cards || {};
 S.custom = S.custom || {};
 S.log = S.log || {};
@@ -1837,8 +1842,8 @@ function viewDash() {
     <div class="countdown" data-act="settings" role="button" tabindex="0">
       <div class="cd-main">
         <span class="eyebrow">시험까지 · 눌러서 날짜 변경</span>
-        <span class="cd-days">D-${dLeft}<small></small></span>
-        <span class="cd-date">${fmtKo(S.settings.examDate)}</span>
+        <span class="cd-days">${S.settings.examDate < dayKey() ? "지남" : `D-${dLeft}`}<small></small></span>
+        <span class="cd-date">${fmtKo(S.settings.examDate)}${S.settings.examDate < dayKey() ? " · 눌러서 시험일을 바꾸세요" : ""}</span>
       </div>
       <div class="cd-side">
         <span class="cd-stat">외운 단어 <b>${st.learned}</b>/${st.total}</span>
@@ -3138,6 +3143,7 @@ async function doSync() {
     if (remote) {
       S = mergeStates(S, remote);
       S.settings = Object.assign(defaultState().settings, S.settings || {});
+      if (fixExamDate(S)) { const L = S.log[dayKey()]; if (L) L.quota = 0; }
       S.cards = S.cards || {}; S.custom = S.custom || {}; S.log = S.log || {}; S.tomb = S.tomb || {};
     }
 
