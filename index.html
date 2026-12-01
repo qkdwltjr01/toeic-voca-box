@@ -901,6 +901,41 @@ button { font: inherit; color: inherit; }
 }
 
 .hidden { display: none !important; }
+/* ============================================================
+   일정 (토익 12.27 계획 · 일정 관리/일별계획.md 와 같음)
+   ============================================================ */
+.plan-phase { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; }
+.plan-phase:last-child { border-bottom: 0; }
+.plan-phase > b { min-width: 76px; flex: none; }
+.plan-phase .pd { color: var(--text-3); font-size: 12.5px; flex: none; }
+.plan-phase .pt { color: var(--text-2); }
+.plan-phase.on > b { color: var(--accent); }
+.plan-phase.past { opacity: .55; }
+.plan-day { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.plan-day.today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.plan-day.past { opacity: .55; }
+.plan-day .pdh { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+.plan-day .pdh b { font-size: 15px; }
+.plan-day .pdh .eyebrow { margin-left: auto; }
+.plan-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pc { font-size: 12.5px; line-height: 1.35; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); }
+.pc.word { border-color: var(--accent-line); background: var(--accent-wash); color: var(--accent); }
+.pc.mock { border-color: #C94F3D; color: #C94F3D; background: color-mix(in srgb, #C94F3D 10%, var(--surface)); font-weight: 650; }
+.pc.lc   { border-color: #3B7DC4; color: #3B7DC4; background: color-mix(in srgb, #3B7DC4 10%, var(--surface)); }
+.pc.rc   { border-color: #3E8E5A; color: #3E8E5A; background: color-mix(in srgb, #3E8E5A 10%, var(--surface)); }
+.pc.gram { border-color: #8A63C9; color: #8A63C9; background: color-mix(in srgb, #8A63C9 10%, var(--surface)); }
+.pc.warn { border-color: #C97A1E; color: #C97A1E; background: color-mix(in srgb, #C97A1E 12%, var(--surface)); }
+.plan-today { background: var(--surface); border: 1px solid var(--accent-line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.plan-today .pth { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+.plan-today .pth h2 { font-size: 15px; margin-right: auto; }
+.plan-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--text-3); }
+.plan-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--surface-2); border: 1px solid var(--line); }
+.plan-legend .word::before { background: var(--accent-wash); border-color: var(--accent-line); }
+.plan-legend .gram::before { background: #8A63C9; border-color: #8A63C9; }
+.plan-legend .lc::before { background: #3B7DC4; border-color: #3B7DC4; }
+.plan-legend .rc::before { background: #3E8E5A; border-color: #3E8E5A; }
+.plan-legend .mock::before { background: #C94F3D; border-color: #C94F3D; }
+.plan-legend .warn::before { background: #C97A1E; border-color: #C97A1E; }
 </style>
 
 <div id="app"></div>
@@ -1666,6 +1701,7 @@ function render() {
   else if (view === "browse") app.innerHTML = viewBrowse();
   else if (view === "my") app.innerHTML = viewMy();
   else if (view === "checks") app.innerHTML = viewChecks();
+  else if (view === "plan") app.innerHTML = viewPlan();
   if (sheet === "settings") app.insertAdjacentHTML("beforeend", viewSettings());
   else if (sheet === "add") app.insertAdjacentHTML("beforeend", viewAdd());
   else if (sheet === "bulk") app.insertAdjacentHTML("beforeend", viewBulk());
@@ -1673,7 +1709,99 @@ function render() {
   if (view === "study") window.scrollTo(0, 0); else window.scrollTo(0, Math.min(y, document.body.scrollHeight));
   afterRender();
 }
-function go(v) { view = v; sheet = null; rangeNote = ""; render(); }
+function go(v) { view = v; sheet = null; rangeNote = ""; render(); if (v === "plan") { const el = document.getElementById("plan-today"); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), 0); } }
+
+/* ============================================================================
+   9b. 일정 — 토익 12.27 계획 (일정 관리/일별계획.md · 노션_체크리스트.md 와 같은 내용)
+   칩 종류: word 단어 · gram 문법/파트5·6 · lc · rc · mock 모의/진단 · warn 오답·확인 지점 · (없음) 기타
+   ============================================================================ */
+const PLAN_EXAM = "2026-12-27";
+const PLAN_PHASES = [
+  ["① 기초", "2026-12-01", "2026-12-09", "경선식 1회독 CH 1~90 앱 입력 + ○△✕ (10챕터/일) · 서아쌤 문법 9차시 + 83제 · ETS LC/RC 1회 진단(12.01)·2회(12.09) · LC 파트별 훈련 · RC 파트7 단일지문 3분"],
+  ["② 실전 교대", "2026-12-10", "2026-12-20", "ETS RC 3~7회 / LC 3~7회 하루씩 교대 + 오답 전수(틀린 유형에 이름) · 파트5·6 매일 · 경선식 2회독(채점만) → 3회독(✕·△만) · 12.20 오답 총정리"],
+  ["③ 통 모의", "2026-12-21", "2026-12-26", "LC+RC 통 2시간 09:45 모의 3회(12.21·23·25 = 8·9·10회) · 사이 날 약한 유형 집중 · 빈출 1201~2109 눈으로만 · 12.25 유형 카드 10개 · 12.26 가볍게"],
+  ["시험", "2026-12-27", "2026-12-27", "토익 (수험표 · 규정 신분증 · 연필 · 지우개 · 아날로그 시계)"],
+];
+const PLAN_DAILY = "08:00 기상 → 09:00 복습 큐 30분 → 경선식 75분 → 빈출 1~1200 오늘 몫 25분 → 문법/파트5·6 90분 → 점심 → LC 2시간 → RC 2시간 → 저녁 → 19:00 오답 노트 30분(틀린 문제마다 유형 이름) → 23:30 전 취침. 통 모의 날은 09:45 모의가 먼저.";
+const PLAN_RULE = "밀리면: 경선식 ○△✕ 입력과 모의+오답 분석은 못 줄임. 자르는 순서 = 파트7 삼중지문 → 서아쌤 후반 차시 → 쉐도잉 → 빈출 1201~. ETS 회차는 하루 뒤로, 통 모의 3 → 2회.";
+const W = (t) => ["word", t], G = (t) => ["gram", t], LC_ = (t) => ["lc", t], RC_ = (t) => ["rc", t], M = (t) => ["mock", t], X = (t) => ["warn", t], N = (t) => ["", t];
+const PLAN_DAYS = {
+  "2026-12-01": [N("14:00 시작 · 6시간 30분"), W("앱 설정 15분: 시험일 12.27 · 학습 범위 1~1200 · ○△✕ 켜기 · Gist 동기화"), W("경선식 CH 1~10 입력 + ○△✕ (75분)"), G("서아쌤 00 전체지도 + 01 명사·대명사 + 연습 1~10"), M("LC 1회 진단 45분 + 채점"), M("RC 1회 진단 75분 (P5 10·P6 8·P7 57) + 채점 → 파트별 정답수 오답노트에")],
+  "2026-12-02": [W("경선식 CH 11~20"), G("02 동사 수일치·태·시제 + 연습 11~20"), LC_("파트1 스크립트 정독·사진 묘사 표현 + 파트2 앞 절반 받아쓰기"), RC_("1회 파트7 이메일·공지 단일지문 3분/지문 + 근거 밑줄")],
+  "2026-12-03": [W("경선식 CH 21~30"), G("03 형용사·부사 (3-3 수량형용사 100% 암기) + 연습 21~30"), LC_("파트2 응답 패턴(의문사/일반/부정/선택/간접) + 25문항 받아쓰기"), RC_("파트7 기사·문자 대화·광고 + 파트6 1세트 8분")],
+  "2026-12-04": [W("경선식 CH 31~40"), G("04 전치사·등위접속사·부사절 (4-7) + 연습 31~40"), LC_("파트3 선지 선독 훈련(질문 3개 10초) + 앞 7세트 복기·쉐도잉"), RC_("파트7 이중지문 2세트 (5분/세트)")],
+  "2026-12-05": [W("경선식 CH 41~50"), G("05 명사절·관계대명사 + 연습 41~50"), LC_("파트3 뒤 6세트 + 시각정보·의도파악 문항 모아 복기"), RC_("파트7 삼중지문 3세트 + 파트5 30문항 10분 재고 다시")],
+  "2026-12-06": [W("경선식 CH 51~60"), G("06 접속부사 + 07-1~3 to부정사 + 연습 51~60"), LC_("파트4 담화 유형(공지·전화·광고·방송) + 앞 5세트 복기·쉐도잉"), RC_("파트7 54문항 57분 통으로 다시 → 못 푼 수 확인")],
+  "2026-12-07": [W("경선식 CH 61~70"), G("07-4~6 동명사·분사 + 연습 61~70"), LC_("파트4 뒤 5세트 + 파트3·4 패러프레이징 표현 20개"), RC_("1회 파트5·6 틀린 것 → 서아쌤 차시 번호 + 어휘 문제 앱 등록")],
+  "2026-12-08": [W("경선식 CH 71~80"), G("08 분사구문·비교 + 연습 71~80"), LC_("파트1·2 전체 다시 듣기 → 틀린 것만 받아쓰기"), RC_("파트7 틀린 지문만 다시 + 모르는 단어 앱 등록")],
+  "2026-12-09": [W("경선식 CH 81~90 → 1회독 끝"), G("09 암기카드 + 백지 테스트 1 + 연습 81~83"), M("LC 2회 45분 → 1회와 파트별 비교"), M("RC 2회 75분 → 파트별 비교 · 못 푼 수"), X("확인 지점: 경선식 90챕터 · 서아쌤 끝 · 2회 점수. LC 75↓ 또는 RC 65↓면 ② 비율 약한 쪽 3:2로")],
+  "2026-12-10": [W("2회독 시작 · CH 1~15 채점만 (40분)"), G("RC 3회 파트5·6 18분 → 서아쌤 차시 붙이기"), M("RC 3회 75분 + 채점 + 오답 전수 2시간"), LC_("2회 파트2 받아쓰기 20분 + 파트3·4 쉐도잉 30분")],
+  "2026-12-11": [W("2회독 CH 16~30"), G("3회 파트5·6 틀린 것 다시 + 암기카드"), M("LC 3회 45분 + 채점 + 복기 2시간 (근거 밑줄 · 안 들린 이유 이름)"), RC_("2회 파트7 이중·삼중 2세트 (5분/세트)")],
+  "2026-12-12": [W("2회독 CH 31~45"), G("RC 4회 파트5·6"), M("RC 4회 + 오답 전수"), LC_("3회 파트2 받아쓰기 + 쉐도잉")],
+  "2026-12-13": [W("2회독 CH 46~60"), G("4회 틀린 것 + 암기카드"), M("LC 4회 + 복기"), RC_("3회 파트7 이중·삼중 2세트")],
+  "2026-12-14": [W("2회독 CH 61~75"), G("RC 5회 파트5·6"), M("RC 5회 + 오답 전수"), LC_("4회 파트2 받아쓰기 + 쉐도잉")],
+  "2026-12-15": [W("2회독 CH 76~90 → 2회독 끝"), G("5회 틀린 것 + 암기카드"), M("LC 5회 + 복기"), RC_("4회 파트7 이중·삼중 2세트")],
+  "2026-12-16": [W("3회독 시작 · ✕·△만 CH 1~18 (30분)"), G("RC 6회 파트5·6"), M("RC 6회 + 오답 전수"), LC_("5회 파트2 받아쓰기 + 쉐도잉")],
+  "2026-12-17": [W("3회독 ✕·△ CH 19~36"), G("6회 틀린 것 + 암기카드"), M("LC 6회 + 복기"), RC_("5회 파트7 이중·삼중 2세트")],
+  "2026-12-18": [W("3회독 ✕·△ CH 37~54"), G("RC 7회 파트5·6"), M("RC 7회 + 오답 전수"), LC_("6회 파트2 받아쓰기 + 쉐도잉")],
+  "2026-12-19": [W("3회독 ✕·△ CH 55~72"), G("7회 틀린 것 + 암기카드"), M("LC 7회 + 복기"), RC_("6회 파트7 이중·삼중 2세트")],
+  "2026-12-20": [W("3회독 ✕·△ CH 73~90 → 3회독 끝"), G("서아쌤 백지 테스트 2 + 파트5 오답 전체(3~7회) 1.5시간"), X("오답 노트 총정리 2시간: 유형 이름별 개수 → 많은 순 10개"), W("빈출 1~1200 끝났는지 확인, 남은 건 오늘 다"), X("확인 지점: ETS 3~7회 전부 · 유형 10개 · 경선식 3회독 끝")],
+  "2026-12-21": [M("통 모의 1 · LC 8회 + RC 8회 · 09:45~11:45 마킹까지"), X("채점 · 오답 전수 3시간 (근거 밑줄 · 유형 이름)"), W("경선식 ✕만 20분"), W("빈출 학습 범위 전체로 → 1201~1380 눈으로만 (처음 보는 것만 ✕)")],
+  "2026-12-22": [X("약한 유형 1~5위 집중 3시간 (3~8회에서 모아 다시 풀기)"), G("해당 서아쌤 차시 암기카드 1시간"), LC_("모의 1 LC 틀린 세트 쉐도잉 1시간"), W("경선식 ✕ 20분"), W("빈출 1381~1560 눈으로만")],
+  "2026-12-23": [M("통 모의 2 · LC 9회 + RC 9회 · 09:45~11:45"), X("채점 · 오답 전수 3시간 → 모의 1과 파트별 비교"), W("경선식 ✕ 20분"), W("빈출 1561~1740")],
+  "2026-12-24": [X("약한 유형 6~10위 + 모의 2 새 유형 3시간"), G("파트5 전 회차 틀린 것 마지막 1시간"), LC_("파트2 받아쓰기 30분"), W("경선식 ✕ 20분"), W("빈출 1741~1920")],
+  "2026-12-25": [M("통 모의 3 · LC 10회 + RC 10회 · 09:45~11:45"), X("채점 · 오답 2시간 → 틀린 유형 10개 카드 (이름 · 틀리는 이유 · 맞히는 법 한 줄)"), W("경선식 ✕ 20분"), W("빈출 1921~2109")],
+  "2026-12-26": [LC_("09:45 LC 1회 파트1·2만 다시 듣기 (귀 풀기, 채점 안 함) 30분"), G("유형 카드 10개 + 서아쌤 09 암기카드 1시간"), W("오후: 경선식 ✕ 목록 + 빈출 ✕ 목록 폰으로 1시간"), X("수험표 · 규정 신분증 · 연필 · 지우개 · 아날로그 시계 → 16시 끝 · 22시 전 취침")],
+  "2026-12-27": [M("📘 토익 · 수험표 시각에 맞춰 입실 · 파트5 10 · 파트6 8 · 파트7 57"), N("가는 길에 유형 카드 10개 + 빈출 ✕ 목록만")],
+};
+function planPhaseOf(k) { return PLAN_PHASES.find(([, a, z]) => k >= a && k <= z); }
+function planFmt(k) { const d = keyToDate(k); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}(${"일월화수목금토"[d.getDay()]})`; }
+function planChips(items) { return `<div class="plan-chips">${items.map(([c, t]) => `<span class="pc ${c}">${t}</span>`).join("")}</div>`; }
+function planCard() {
+  const t = dayKey();
+  let k = t; if (!PLAN_DAYS[k]) k = Object.keys(PLAN_DAYS).find(x => x > t);
+  if (!k) return "";
+  const ph = planPhaseOf(k);
+  const left = daysBetween(t, PLAN_EXAM);
+  return `
+    <div class="plan-today">
+      <div class="pth"><h2>${k === t ? "오늘" : planFmt(k)} · ${ph ? ph[0] : ""}</h2><span class="eyebrow num">${left > 0 ? `D-${left}` : left === 0 ? "시험일" : ""}</span></div>
+      ${planChips(PLAN_DAYS[k])}
+      <div class="link-row" style="margin-top:10px">
+        <button class="link-btn" data-act="plan">📅 12.27까지 전체 일정</button>
+      </div>
+    </div>`;
+}
+function viewPlan() {
+  const t = dayKey();
+  const left = daysBetween(t, PLAN_EXAM);
+  const phases = PLAN_PHASES.map(([n, a, z, d]) => {
+    const days = daysBetween(a, z) + 1;
+    return `<div class="plan-phase ${t >= a && t <= z ? "on" : t > z ? "past" : ""}"><b>${n}</b><span class="pd">${a === z ? planFmt(a) : `${planFmt(a)} ~ ${planFmt(z)} · ${days}일`}</span><span class="pt">${d}</span></div>`;
+  }).join("");
+  const days = Object.keys(PLAN_DAYS).map(k => {
+    const ph = planPhaseOf(k), dl = daysBetween(k, PLAN_EXAM);
+    return `<div class="plan-day ${k === t ? "today" : k < t ? "past" : ""}" ${k === t ? 'id="plan-today"' : ""}>
+      <div class="pdh"><b>${planFmt(k)}</b><span class="field-d">${ph ? ph[0] : ""}</span><span class="eyebrow num">${dl > 0 ? `D-${dl}` : dl === 0 ? "시험" : ""}</span></div>
+      ${planChips(PLAN_DAYS[k])}
+    </div>`;
+  }).join("");
+  return `
+  <div class="topbar"><div class="topbar-in">
+    <button class="icon-btn" data-act="home" aria-label="홈">${ICON.back}</button>
+    <div class="brand"><span class="brand-mark">12.27 일정</span><span class="brand-sub">${left > 0 ? `D-${left}` : "시험일"}</span></div>
+  </div></div>
+
+  <div class="shell"><div class="list">
+    <div class="note"><b>목표 800 ≈ LC 85 + RC 75.</b> 단어 + 파트5·6 문법 + 파트3·4 선독 + 파트7 속도(10·8·57)에 시간을 몰아요.
+      <span class="field-d" style="display:block;margin-top:6px">${PLAN_DAILY}</span>
+      <span class="field-d" style="display:block;margin-top:6px">${PLAN_RULE}</span></div>
+    <div class="boxes"><div class="boxes-head"><h2>단계</h2><span class="eyebrow">12.01 ~ 12.27</span></div>${phases}</div>
+    <div class="plan-legend"><span class="word">단어</span><span class="gram">문법 · 파트5·6</span><span class="lc">LC</span><span class="rc">RC</span><span class="mock">모의 · 진단</span><span class="warn">오답 · 확인 지점</span></div>
+    ${days}
+    <p class="field-d">상세 방법은 컴퓨터 <b>일정 관리/일별계획.md</b>, 점수표·오답은 <b>토익_오답노트.md</b>.</p>
+  </div></div>`;
+}
 
 /* ============================================================================
    10. DASHBOARD
@@ -1784,6 +1912,7 @@ function viewDash() {
     <div class="link-row">
       <button class="link-btn" data-act="my">✎ 내 단어 등록 ${customCount() ? `<span class="pill num" style="background:var(--accent-wash);color:var(--accent)">${customCount()}</span>` : ""}</button>
     </div>
+    ${planCard()}
 
   </div></div>
 
@@ -3247,6 +3376,7 @@ app.addEventListener("click", (ev) => {
     case "my": go("my"); break;
 
     case "checks": go("checks"); break;
+    case "plan": go("plan"); break;
     case "roundNext": {
       const r = curRound(), c = checkStats();
       const warn = c.none
