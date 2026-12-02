@@ -2727,13 +2727,28 @@ function chapTargets() {
   return customOrder().filter(id =>
     S.custom[id].src === s.src && (s.over || !String(S.custom[id].ch || "").trim()));
 }
+/* 끝 단어를 적었으면 "챕터 없는 단어의 첫 단어 ~ 그 단어"를 한 챕터로 본다.
+   책 챕터는 단어 수가 들쭉날쭉해서, 책을 보며 "여기까지가 CH 3" 식으로 하나씩 매기기 위한 것.
+   반환: { ids, size, endOk } — 끝 단어를 못 찾으면 endOk=false 이고 ids는 비운다. */
+function chapPlan() {
+  const d = chapDraft;
+  let ids = chapTargets();
+  let size = Math.max(1, Math.min(500, +d.size || 13));
+  const end = String(d.end || "").trim().toLowerCase();
+  let endOk = true;
+  if (end) {
+    const at = ids.findIndex(id => id === end || S.custom[id].word.toLowerCase() === end);
+    if (at < 0) { endOk = false; ids = []; }
+    else { ids = ids.slice(0, at + 1); size = ids.length; }
+  }
+  return { ids, size, endOk, end };
+}
 
 function viewChap() {
   if (!chapDraft) initChapDraft();
   const d = chapDraft;
   const srcs = [...new Set(customOrder().map(id => S.custom[id].src))];
-  const ids = chapTargets();
-  const size = Math.max(1, Math.min(500, +d.size || 13));
+  const { ids, size, endOk, end } = chapPlan();
   const start = Math.max(1, +d.start || 1);
   const chunks = Math.ceil(ids.length / size);
   const preview = [];
@@ -2750,6 +2765,13 @@ function viewChap() {
       <span class="field-d">등록한 순서대로 잘라서 챕터 번호를 매깁니다.
         나중에 단어를 눌러 <b>수정</b>에서 하나씩 고칠 수 있습니다.</span>
 
+      <div class="field">
+        <label class="field-l" for="chEnd">어디까지 한 챕터로 <span style="font-weight:400;color:var(--text-3)">(선택)</span></label>
+        <input type="text" id="chEnd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="role" value="${esc(d.end || "")}">
+        <span class="field-d">책을 보고 챕터 끝 단어를 적으면, 챕터 없는 첫 단어부터 <b>그 단어까지만</b> 시작 번호 한 챕터로 매깁니다.
+          나머지는 그대로 두니 다음 챕터는 다시 열어서 이어 매기면 됩니다. 비우면 아래 개수로 잘라 나눕니다.</span>
+      </div>
+
       ${srcs.length > 1 ? `
       <div class="field">
         <label class="field-l" for="chSrc">출처</label>
@@ -2758,11 +2780,11 @@ function viewChap() {
         </select>
       </div>` : ""}
 
-      <div class="field">
+      ${end ? "" : `<div class="field">
         <label class="field-l" for="chSize">한 챕터당 개수</label>
         <input type="number" id="chSize" min="1" max="500" value="${size}">
         <span class="field-d">경선식은 챕터당 13개 안팎입니다.</span>
-      </div>
+      </div>`}
 
       <div class="field">
         <label class="field-l" for="chStart">시작 챕터 번호</label>
@@ -2780,7 +2802,7 @@ function viewChap() {
       ${ids.length ? `<div class="note">
         <b>${ids.length}개</b>를 <b>${chunks}챕터</b>로 나눕니다.
         <span class="field-d" style="display:block;margin-top:6px">${preview.join("<br>")}${chunks > 3 ? "<br>…" : ""}</span>
-      </div>` : `<div class="warn">매길 단어가 없습니다.</div>`}
+      </div>` : end && !endOk ? `<div class="warn"><b>${esc(end)}</b>이(가) 챕터 없는 단어 중에 없습니다. 철자를 확인하거나, 이미 챕터가 있으면 <b>덮어쓰기</b>를 고르세요.</div>` : `<div class="warn">매길 단어가 없습니다.</div>`}
 
       <div class="sheet-actions">
         <button class="sbtn" data-act="closeSheet">취소</button>
@@ -2793,14 +2815,17 @@ function viewChap() {
 
 function initChapDraft() {
   const srcs = [...new Set(customOrder().map(id => S.custom[id].src))];
-  chapDraft = { src: srcs[0] || "", size: 13, start: 1, over: false };
+  const src = srcs[0] || "";
+  // 시작 번호는 그 출처에서 이미 매긴 숫자 챕터의 다음 번호 (CH 1·2 끝났으면 3)
+  let maxCh = 0;
+  customOrder().forEach(id => { const c = S.custom[id]; if (c.src === src && /^\d+$/.test(String(c.ch || "").trim())) maxCh = Math.max(maxCh, +c.ch); });
+  chapDraft = { src, size: 13, start: maxCh + 1, over: false, end: "" };
 }
 
 function doChapApply() {
   const d = chapDraft;
-  const ids = chapTargets();
+  const { ids, size } = chapPlan();
   if (!ids.length) return;
-  const size = Math.max(1, Math.min(500, +d.size || 13));
   const start = Math.max(1, +d.start || 1);
   const now = Date.now();
   ids.forEach((id, i) => {
@@ -3499,12 +3524,15 @@ app.addEventListener("input", (ev) => {
   if (ev.target.id === "setChunk") { S.settings.chunk = Math.max(5, Math.min(200, +ev.target.value || 25)); saveState(); }
   if (ev.target.id === "setSpeak") { S.settings.autoSpeak = ev.target.value === "1"; saveState(); }
   if (ev.target.id === "setCheck") { S.settings.checkOn = ev.target.value === "1"; saveState(); render(); }
-  if (chapDraft && ["chSrc", "chSize", "chStart", "chOver"].includes(ev.target.id)) {
+  if (chapDraft && ["chSrc", "chSize", "chStart", "chOver", "chEnd"].includes(ev.target.id)) {
     if (ev.target.id === "chSrc") chapDraft.src = ev.target.value;
+    if (ev.target.id === "chEnd") chapDraft.end = ev.target.value;
     if (ev.target.id === "chSize") chapDraft.size = ev.target.value;
     if (ev.target.id === "chStart") chapDraft.start = ev.target.value;
     if (ev.target.id === "chOver") chapDraft.over = ev.target.value === "1";
+    const keep = ev.target.id === "chEnd" ? ev.target.selectionStart : null;
     render();
+    if (keep != null) { const el = document.getElementById("chEnd"); if (el) { el.focus(); try { el.setSelectionRange(keep, keep); } catch (e) {} } }
   }
   if (ev.target.id === "syncTok") tokenDraft = ev.target.value;
 });
