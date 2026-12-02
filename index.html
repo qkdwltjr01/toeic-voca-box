@@ -749,6 +749,16 @@ button { font: inherit; color: inherit; }
   font-size: 11.5px; font-weight: 640; color: var(--text-2);
 }
 .ch-go:hover { border-color: var(--accent-line); color: var(--accent); }
+/* 챕터 묶기 모드: 챕터 없는 단어 목록에서 챕터의 마지막 단어를 누르면 거기까지 한 챕터 */
+.ch-pickbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; margin-top: 6px;
+  border-radius: var(--r-md); background: var(--accent-wash); border: 1px solid var(--accent-line); font-size: 13px; color: var(--text-2); }
+.ch-pickbar b { color: var(--accent); }
+.ch-pickbar .ch-last { flex-basis: 100%; font-size: 12.5px; color: var(--text); }
+.item.ch-pick { width: 100%; text-align: left; align-items: center; font: inherit; color: inherit; }
+.item.ch-pick .ch-i { flex: none; width: 24px; font-size: 12px; color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
+.item.ch-pick .ch-tap { flex: none; font-size: 11.5px; font-weight: 700; color: var(--accent); text-align: center; line-height: 1.25;
+  border: 1px solid var(--accent-line); border-radius: 8px; padding: 4px 8px; background: var(--surface); }
+.item.ch-pick:active, .item.ch-pick:hover { background: var(--accent-wash); }
 
 .empty {
   text-align: center; padding: 60px 20px; color: var(--text-3);
@@ -1722,7 +1732,7 @@ function render() {
   if (view === "study") window.scrollTo(0, 0); else window.scrollTo(0, Math.min(y, document.body.scrollHeight));
   afterRender();
 }
-function go(v) { view = v; sheet = null; rangeNote = ""; render(); if (v === "plan") { const el = document.getElementById("plan-today"); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), 0); } }
+function go(v) { view = v; sheet = null; rangeNote = ""; if (v !== "my") chapPick = null; render(); if (v === "plan") { const el = document.getElementById("plan-today"); if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), 0); } }
 
 /* ============================================================================
    9b. 일정 — 토익 12.27 계획 (일정 관리/일별계획.md · 노션_체크리스트.md 와 같은 내용)
@@ -2539,16 +2549,19 @@ function viewMy() {
   </div></div>
 
   <div class="shell"><div class="list">
-    ${noCh.length ? `<div class="note">
-      챕터가 없는 단어가 <b>${noCh.length}개</b> 있습니다. 등록한 순서대로 몇 개씩 잘라서
-      한 번에 챕터를 매길 수 있습니다.
+    ${noCh.length && !chapPick ? `<div class="note">
+      챕터가 없는 단어가 <b>${noCh.length}개</b> 있습니다. 책을 펴 놓고 <b>각 챕터의 마지막 단어</b>를
+      누르면 거기까지 한 챕터로 묶입니다. 챕터마다 단어 수가 달라도 됩니다.
       <div class="link-row" style="margin-top:8px">
-        <button class="sbtn" data-act="openChap">챕터 매기기</button>
+        <button class="sbtn primary" data-act="chapPick">끝 단어 눌러 묶기</button>
+        <button class="sbtn" data-act="openChap">개수로 자르기</button>
       </div>
-      <span class="field-d" style="display:block;margin-top:6px">챕터를 정확히 맞추려면,
-        <b>여러 개 붙여넣기</b>로 같은 단어를 <b>CH 머리줄과 함께</b> 다시 넣어도 됩니다.
+      <span class="field-d" style="display:block;margin-top:6px">또는 <b>여러 개 붙여넣기</b>로 같은 단어를 <b>CH 머리줄과 함께</b> 다시 넣어도 됩니다.
         철자가 같으면 새로 만들지 않고 챕터만 채우므로 진도는 그대로입니다.</span>
     </div>` : ""}
+    ${chapPick && !noCh.length ? `<div class="note" id="ch-pick-top">챕터 없는 단어를 <b>다 묶었습니다</b>.
+      ${chapPick.last ? `마지막으로 <b>CH ${chapPick.last.ch}</b> = ${esc(S.custom[chapPick.last.ids[0]].word)} … ${esc(S.custom[chapPick.last.ids[chapPick.last.ids.length - 1]].word)} (${chapPick.last.ids.length}개).` : ""}
+      잘못 묶었으면 아래 <b>되돌리기</b>, 아니면 <b>끝내기</b>.</div>` : ""}
     ${ids.length ? srcs.map(src => {
       const groups = chGroups(bySrc[src]);
       // 챕터를 하나도 안 적었으면 머리줄을 만들지 않는다 — 없는 구분을 그리면 방해만 된다
@@ -2559,6 +2572,14 @@ function viewMy() {
       </div>
       ${groups.map(g => {
         const k = chIndex.push({ src, ch: g.ch, ids: g.ids }) - 1;
+        if (chapPick && chapPick.src === src && !g.ch) {
+          const L = chapPick.last;
+          return `<div class="ch-pickbar" id="ch-pick-top">
+            <b>CH ${chapPick.next} 묶는 중</b><span><b>${esc(S.custom[g.ids[0]].word)}</b>부터 … 이 챕터의 <b>마지막 단어</b>를 누르세요</span>
+            ${L ? `<span class="ch-last">✓ CH ${L.ch} = ${esc(S.custom[L.ids[0]].word)} … ${esc(S.custom[L.ids[L.ids.length - 1]].word)} (${L.ids.length}개)</span>` : ""}
+          </div>
+          ${g.ids.map((id, i) => chapPickItem(id, i, chapPick.next)).join("")}`;
+        }
         return `${hasCh ? `<div class="ch-head">
           <span class="ch-name">${esc(chLabel(g.ch))}</span>
           <span class="ch-n">${g.ids.length}개</span>
@@ -2574,10 +2595,14 @@ function viewMy() {
       </div>`}
   </div></div>
 
-  <div class="startbar"><div class="startbar-in" style="display:flex;gap:9px">
+  ${chapPick ? `<div class="startbar"><div class="startbar-in" style="display:flex;gap:9px;align-items:center">
+    <span class="start-note" style="flex:1;text-align:left;padding:0">${noCh.length ? `<b>CH ${chapPick.next}</b> 끝 단어를 누르세요 · 남은 ${noCh.length}개` : `<b>다 묶었습니다</b>`}</span>
+    <button class="gbtn" data-act="chapUndo" ${chapPick.undo.length ? "" : "disabled"} style="flex:0 1 auto;padding:14px 14px;font-size:14px">되돌리기</button>
+    <button class="btn-primary" data-act="chapDone" style="flex:0 1 auto;padding:14px 18px">끝내기</button>
+  </div></div>` : `<div class="startbar"><div class="startbar-in" style="display:flex;gap:9px">
     <button class="gbtn" data-act="openBulk" style="flex:0 1 auto;padding:16px 15px;font-size:14px">여러 개 붙여넣기</button>
     <button class="btn-primary" data-act="openAdd" style="flex:1">＋ 단어 추가</button>
-  </div></div>`;
+  </div></div>`}`;
 }
 
 function myItem(id) {
@@ -2716,6 +2741,52 @@ function viewBulk() {
   </div>`;
 }
 
+/* ---- 챕터 묶기 (끝 단어 누르기) ----
+   경선식은 챕터마다 단어 수가 달라서 개수로 자르면 어긋난다. 책을 펴 놓고 챕터의 마지막 단어를
+   누르면 "챕터 없는 첫 단어 ~ 그 단어"가 다음 번호 챕터가 된다. 한 챕터에 한 번 누르면 끝. */
+let chapPick = null;   // { src, next, undo: [{ch, ids}], last }
+
+function nextChapNo(src) {
+  let m = 0;
+  customOrder().forEach(id => { const c = S.custom[id]; if (c.src === src && /^\d+$/.test(String(c.ch || "").trim())) m = Math.max(m, +c.ch); });
+  return m + 1;
+}
+function chapPool(src) { return customOrder().filter(id => S.custom[id].src === src && !String(S.custom[id].ch || "").trim()); }
+function chapPickScroll() { const el = document.getElementById("ch-pick-top"); if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 0); }
+function chapPickStart() {
+  const first = customOrder().find(id => !String(S.custom[id].ch || "").trim());
+  if (!first) return;
+  const src = S.custom[first].src;
+  chapPick = { src, next: nextChapNo(src), undo: [], last: null };
+  openItem = null; sheet = null;
+  render(); chapPickScroll();
+}
+function chapPickEnd(id) {
+  const p = chapPick; if (!p) return;
+  const pool = chapPool(p.src);
+  const at = pool.indexOf(id); if (at < 0) return;
+  const ids = pool.slice(0, at + 1), now = Date.now();
+  ids.forEach((x, i) => { S.custom[x].ch = String(p.next); S.custom[x].ts = now + i; });   // ts 갱신: 다른 기기와 합칠 때 이쪽이 이긴다
+  p.last = { ch: p.next, ids }; p.undo.push(p.last); p.next += 1;
+  saveState(); buildIndex(); render(); chapPickScroll();
+}
+function chapPickUndo() {
+  const p = chapPick; if (!p || !p.undo.length) return;
+  const u = p.undo.pop(), now = Date.now();
+  u.ids.forEach((x, i) => { S.custom[x].ch = ""; S.custom[x].ts = now + i; });
+  p.next = u.ch; p.last = p.undo[p.undo.length - 1] || null;
+  saveState(); buildIndex(); render(); chapPickScroll();
+}
+function chapPickItem(id, i, n) {
+  const c = S.custom[id];
+  return `
+  <button class="item ch-pick" data-chend="${esc(id)}" aria-label="${esc(c.word)}까지 CH ${n}">
+    <span class="ch-i">${i + 1}</span>
+    <span class="item-main"><span class="item-w">${esc(c.word)}</span><span class="item-k">${esc(c.means.map(m => m.ko).join(" / "))}</span></span>
+    <span class="ch-tap">여기까지<br>CH ${n}</span>
+  </button>`;
+}
+
 /* ---- 챕터 매기기 ----
    이미 등록해 둔 단어에는 챕터가 없다. 등록 순서는 남아 있으므로, 그 순서대로 몇 개씩
    끊어 CH 번호를 매긴다. 경선식은 챕터당 단어 수가 들쭉날쭉해서 이걸로 딱 맞지는 않지만,
@@ -2817,9 +2888,7 @@ function initChapDraft() {
   const srcs = [...new Set(customOrder().map(id => S.custom[id].src))];
   const src = srcs[0] || "";
   // 시작 번호는 그 출처에서 이미 매긴 숫자 챕터의 다음 번호 (CH 1·2 끝났으면 3)
-  let maxCh = 0;
-  customOrder().forEach(id => { const c = S.custom[id]; if (c.src === src && /^\d+$/.test(String(c.ch || "").trim())) maxCh = Math.max(maxCh, +c.ch); });
-  chapDraft = { src, size: 13, start: maxCh + 1, over: false, end: "" };
+  chapDraft = { src, size: 13, start: nextChapNo(src), over: false, end: "" };
 }
 
 function doChapApply() {
@@ -3341,6 +3410,9 @@ app.addEventListener("click", (ev) => {
   const cf = t.closest("[data-cf]");
   if (cf) { checkFilter = cf.dataset.cf; openItem = null; render(); return; }
 
+  const chend = t.closest("[data-chend]");
+  if (chend) { ev.stopPropagation(); chapPickEnd(chend.dataset.chend); return; }
+
   const chgo = t.closest("[data-chgo]");
   if (chgo) {
     ev.stopPropagation();
@@ -3475,6 +3547,9 @@ app.addEventListener("click", (ev) => {
     }
     case "openBulk": bulkPreview = null; sheet = "bulk"; render(); break;
     case "openChap": initChapDraft(); sheet = "chap"; render(); break;
+    case "chapPick": chapPickStart(); break;
+    case "chapUndo": chapPickUndo(); break;
+    case "chapDone": chapPick = null; render(); break;
     case "chapApply": doChapApply(); break;
     case "saveAdd": case "saveAddMore": doSaveAdd(a === "saveAddMore"); break;
     case "bulkCheck": doBulkCheck(); break;
