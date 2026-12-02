@@ -754,11 +754,16 @@ button { font: inherit; color: inherit; }
   border-radius: var(--r-md); background: var(--accent-wash); border: 1px solid var(--accent-line); font-size: 13px; color: var(--text-2); }
 .ch-pickbar b { color: var(--accent); }
 .ch-pickbar .ch-last { flex-basis: 100%; font-size: 12.5px; color: var(--text); }
-.item.ch-pick { width: 100%; text-align: left; align-items: center; font: inherit; color: inherit; }
-.item.ch-pick .ch-i { flex: none; width: 24px; font-size: 12px; color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
-.item.ch-pick .ch-tap { flex: none; font-size: 11.5px; font-weight: 700; color: var(--accent); text-align: center; line-height: 1.25;
-  border: 1px solid var(--accent-line); border-radius: 8px; padding: 4px 8px; background: var(--surface); }
-.item.ch-pick:active, .item.ch-pick:hover { background: var(--accent-wash); }
+.ch-pick { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 10px 12px 10px 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.ch-pick:active, .ch-pick:hover { background: var(--accent-wash); border-color: var(--accent-line); }
+.ch-pick .ch-i { font-size: 12px; color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
+.ch-pick .ch-w { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; }
+.ch-pick .ch-k { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-pick .ch-tap { font-size: 11px; font-weight: 700; color: var(--accent); text-align: center; line-height: 1.2; white-space: nowrap;
+  border: 1px solid var(--accent-line); border-radius: 8px; padding: 5px 8px; }
+.ch-pick .ch-tap small { display: block; font-size: 10px; font-weight: 600; color: var(--text-3); }
 
 .empty {
   text-align: center; padding: 60px 20px; color: var(--text-3);
@@ -2595,10 +2600,12 @@ function viewMy() {
       </div>`}
   </div></div>
 
-  ${chapPick ? `<div class="startbar"><div class="startbar-in" style="display:flex;gap:9px;align-items:center">
-    <span class="start-note" style="flex:1;text-align:left;padding:0">${noCh.length ? `<b>CH ${chapPick.next}</b> 끝 단어를 누르세요 · 남은 ${noCh.length}개` : `<b>다 묶었습니다</b>`}</span>
-    <button class="gbtn" data-act="chapUndo" ${chapPick.undo.length ? "" : "disabled"} style="flex:0 1 auto;padding:14px 14px;font-size:14px">되돌리기</button>
-    <button class="btn-primary" data-act="chapDone" style="flex:0 1 auto;padding:14px 18px">끝내기</button>
+  ${chapPick ? `<div class="startbar"><div class="startbar-in">
+    <div class="start-note">${noCh.length ? `<b>CH ${chapPick.next}</b> 의 마지막 단어를 누르세요 · 남은 ${noCh.length}개` : `챕터 없는 단어를 <b>다 묶었습니다</b>`}</div>
+    <div style="display:flex;gap:9px">
+      <button class="gbtn" data-act="chapUndo" ${chapPick.undo.length ? "" : "disabled"} style="flex:0 0 auto;padding:15px 16px;font-size:14px">↶ 되돌리기${chapPick.last ? ` CH ${chapPick.last.ch}` : ""}</button>
+      <button class="btn-primary" data-act="chapDone" style="flex:1;padding:15px 18px">끝내기</button>
+    </div>
   </div></div>` : `<div class="startbar"><div class="startbar-in" style="display:flex;gap:9px">
     <button class="gbtn" data-act="openBulk" style="flex:0 1 auto;padding:16px 15px;font-size:14px">여러 개 붙여넣기</button>
     <button class="btn-primary" data-act="openAdd" style="flex:1">＋ 단어 추가</button>
@@ -2780,11 +2787,11 @@ function chapPickUndo() {
 function chapPickItem(id, i, n) {
   const c = S.custom[id];
   return `
-  <button class="item ch-pick" data-chend="${esc(id)}" aria-label="${esc(c.word)}까지 CH ${n}">
+  <div class="ch-pick" role="button" tabindex="0" data-chend="${esc(id)}" aria-label="${esc(c.word)}까지 CH ${n}">
     <span class="ch-i">${i + 1}</span>
-    <span class="item-main"><span class="item-w">${esc(c.word)}</span><span class="item-k">${esc(c.means.map(m => m.ko).join(" / "))}</span></span>
-    <span class="ch-tap">여기까지<br>CH ${n}</span>
-  </button>`;
+    <span style="min-width:0"><div class="ch-w">${esc(c.word)}</div><div class="ch-k">${esc(c.means.map(m => m.ko).join(" / "))}</div></span>
+    <span class="ch-tap">CH ${n}<small>여기까지</small></span>
+  </div>`;
 }
 
 /* ---- 챕터 매기기 ----
@@ -3723,6 +3730,8 @@ function submitSpell() {
 }
 
 document.addEventListener("keydown", (ev) => {
+  const ae = document.activeElement;
+  if (ae && ae.dataset && ae.dataset.chend && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); chapPickEnd(ae.dataset.chend); return; }
   if (view !== "study" || !session) return;
   const typing = document.activeElement && document.activeElement.id === "spellIn";
 
