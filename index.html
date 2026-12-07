@@ -1423,7 +1423,9 @@ const ALL_RANKS = [...new Set(BASE.map(w => w.rank || 0))].sort((a, b) => a - b)
 const CORE_RANKS = ALL_RANKS.filter(r => r < 12);
 
 function defaultState() {
-  const exam = dayKey(new Date(Date.now() + 30 * DAY));
+  // 처음 여는 기기(폰 등)도 이번 시험일로 시작한다. 시험이 지나면 30일 뒤 기본값.
+  const today = dayKey();
+  const exam = today <= "2026-12-27" ? "2026-12-27" : dayKey(new Date(Date.now() + 30 * DAY));
   return {
     settings: {
       examDate: exam,
