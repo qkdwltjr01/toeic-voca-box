@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하루 루틴</title>
+<style>
+  :root { --bg:#f7f6f3; --card:#fff; --ink:#37352f; --sub:#787774; --line:#e9e9e7; --done:#9b9a97; --acc:#2383e2; --run:#0f7b6c; --now:#fff6d6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px 60px; }
+  header { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+  h1 { font-size:28px; margin:0; flex:1; }
+  .nav button, .tg { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:4px 10px; cursor:pointer; font-size:15px; }
+  .meta { color:var(--sub); font-size:14px; margin-bottom:16px; }
+  .stats { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:14px; }
+  .stat b { font-size:18px; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:-8px 0 16px; }
+  .bar i { display:block; height:100%; background:var(--acc); transition:width .2s; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
+  h2 { font-size:17px; margin:0 0 6px; display:flex; align-items:center; gap:8px; }
+  h2 span { flex:1; }
+  .row { border-radius:6px; padding:2px 2px 4px; }
+  .row.now { background:var(--now); }
+  label { display:flex; gap:10px; align-items:flex-start; padding:6px 2px 2px; cursor:pointer; }
+  input[type=checkbox] { width:18px; height:18px; margin-top:3px; accent-color:var(--acc); flex:none; }
+  .t { color:var(--sub); font-variant-numeric:tabular-nums; min-width:96px; flex:none; font-size:15px; }
+  .r .t { min-width:48px; }
+  .row.on .x { color:var(--done); text-decoration:line-through; }
+  .run .x { font-weight:600; color:var(--run); }
+  .k { display:inline-block; font-size:12px; padding:0 6px; border-radius:4px; margin-right:6px; background:#eee; color:#555; vertical-align:1px; }
+  .k.word { background:#e8f3ec; color:#2b7a4b; } .k.gram { background:#efe8f8; color:#6940a5; } .k.lc { background:#e7f0fb; color:#1f62b0; }
+  .k.rc { background:#fbecdd; color:#a5560f; } .k.mock { background:#fde5e5; color:#b42318; } .k.warn { background:#fff2cc; color:#8a6500; } .k.py { background:#e3f4f4; color:#0b6e6e; }
+  .pl { font-size:12px; margin-left:4px; color:var(--acc); text-decoration:none; border:1px solid #cfe1f7; border-radius:10px; padding:0 7px; white-space:nowrap; }
+  ol.st { margin:2px 0 4px 134px; padding-left:18px; font-size:14px; color:#55534e; }
+  ol.st li { margin:1px 0; }
+  ol.st .tt { color:var(--sub); font-variant-numeric:tabular-nums; margin-right:4px; }
+  body.brief ol.st, body.brief pre.code { display:none; }
+  .probs { margin:2px 0 6px 134px; border:1px solid var(--line); border-radius:6px; overflow:hidden; font-size:14px; }
+  .pysec { border-color:#9fd6d6; }
+  .ph { background:#e3f4f4; color:#0b6e6e; padding:4px 10px; font-weight:600; }
+  .pr { padding:5px 10px; border-top:1px solid var(--line); display:grid; gap:1px; }
+  .pr .io { color:var(--sub); font-family:Consolas, monospace; font-size:13px; }
+  .pr .hint { color:#55534e; }
+  body.brief .pysec ol.st, body.brief .pysec pre.code { display:block; }
+  @media (max-width:560px) { .probs { margin-left:30px; } }
+  pre.code { margin:2px 0 6px 134px; padding:8px 10px; background:#f6f8fa; border:1px solid var(--line); border-radius:6px; font:13px/1.5 Consolas, monospace; color:#24292f; white-space:pre-wrap; }
+  @media (max-width:560px) { pre.code { margin-left:30px; } }
+  details.sec > summary { list-style:none; cursor:pointer; }
+  details.sec > summary::-webkit-details-marker { display:none; }
+  details.sec > summary h2::before { content:"▾"; color:var(--sub); font-size:13px; width:12px; }
+  details.sec:not([open]) > summary h2::before { content:"▸"; }
+  details.sec:not([open]) > summary h2 { margin:0; }
+  h2 em { font-style:normal; font-size:13px; color:var(--sub); font-weight:400; }
+  details.more { margin:0 0 4px 134px; }
+  details.more > summary { cursor:pointer; font-size:13px; color:var(--acc); list-style:none; padding:1px 0; }
+  details.more > summary::-webkit-details-marker { display:none; }
+  details.more > summary::before { content:"▸ "; }
+  details.more[open] > summary::before { content:"▾ "; }
+  details.more ol.st, details.more .probs { margin-left:0; }
+  details.cd { margin:4px 0; } details.cd > summary { cursor:pointer; font-size:13px; color:#0b6e6e; }
+  details.cd pre.code { margin-left:0; }
+  details.pz { border-top:1px solid var(--line); padding:5px 10px; }
+  details.pz > summary { cursor:pointer; list-style:none; display:grid; gap:1px; }
+  details.pz > summary::-webkit-details-marker { display:none; }
+  details.pz > summary b::after { content:"  💡 힌트"; font-weight:400; font-size:12px; color:var(--acc); }
+  details.pz[open] > summary b::after { content:"  💡 접기"; }
+  details.pz .hint { padding:3px 0 1px; color:#55534e; }
+  .pysec .probs { margin:4px 0 6px 30px; }
+  .pysec details.more, .pysec details.cd { margin-left:30px; }
+  ol.st .tt { display:inline-block; min-width:44px; }
+  .bar2 { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+  .bar2 .tg { font-size:13px; padding:3px 9px; }
+  .hintx { font-size:13px; color:var(--sub); }
+  @media (max-width:560px) { details.more { margin-left:30px; } }
+  .note { font-size:14px; color:var(--sub); padding:4px 2px 4px 30px; }
+  .meal { font-size:14px; color:var(--sub); padding:6px 2px 6px 30px; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); margin:4px 0; }
+  .toeic { font-size:14px; color:var(--sub); margin:2px 0 0; padding-left:30px; }
+  textarea { width:100%; min-height:44px; border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; font-size:15px; resize:vertical; margin-bottom:6px; }
+  .q { font-size:14px; color:var(--sub); }
+  details { font-size:14px; color:var(--sub); }
+  .week { display:flex; gap:4px; }
+  .week span { width:26px; height:26px; border-radius:5px; background:var(--line); display:grid; place-items:center; font-size:11px; color:#fff; }
+  .week span.y { background:var(--run); }
+  @media (max-width:560px) { ol.st { margin-left:30px; } .t { min-width:84px; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>☀️ 하루 루틴</h1>
+    <div class="nav"><button id="prev">◀</button> <button id="today">오늘</button> <button id="next">▶</button></div>
+  </header>
+  <div class="meta" id="meta"></div>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="list"></div>
+  <section>
+    <h2>✍️ 오늘 한 줄</h2>
+    <div class="q">잘한 것</div><textarea data-k="good"></textarea>
+    <div class="q">밀린 것 → 예비일(01.08)로</div><textarea data-k="late"></textarea>
+    <div class="q">내일 첫 번째로 할 것</div><textarea data-k="next"></textarea>
+  </section>
+  <details><summary>규칙</summary>
+    <ul>
+      <li>공부 칸은 단어 상자 앱 📅 일정과 같은 목록이에요. 시각은 순서대로 이어 붙인 예상 시각이라, 밀리면 뒤로 밀려도 순서만 지키면 돼요.</li>
+      <li>노란 줄 = 지금 시각에 할 것. '하는 순서'는 지금 할 것만 펼쳐져 있고, ▸를 누르면 펼쳐져요(상태는 기억해요). 칸 제목을 누르면 칸째 접혀요.</li>
+      <li>비 · 눈 · 영하 10도 아래면 공원 대신 실내: 스쿼트 20 · 제자리 뛰기 2분 · 플랭크 30초 × 2 (이것도 체크 인정)</li>
+      <li>늦게 일어나도 운동은 빼지 말고 줄이기(집 앞 10분). 공부 시작은 그대로 10:30.</li>
+      <li>수험표 입실이 오전이면 01.10부터 기상을 하루 30분씩 당기기.</li>
+      <li>예비일(01.08)은 운동만 하고 늦잠 OK.</li>
+      <li>체크는 이 브라우저에만 저장돼요(날짜별).</li>
+    </ul>
+  </details>
+</main>
+<script>
+const KEY = "daily-routine-v2";
+const EXAM = "2027-01-16";
+const DAY1 = "2026-12-23";  // 첫날은 복습 큐·빈출 없이 진단 먼저
+const APP = "https://qkdwltjr01.github.io/toeic-voca-box/";
+
+/* ===== 단어 상자 앱(토익/index.html)의 일정 데이터 그대로 — build.py가 넣음 ===== */
+const W = (t, l) => ["word", t, l], G = (t, l) => ["gram", t, l], LC_ = (t, l) => ["lc", t, l], RC_ = (t, l) => ["rc", t, l], M = (t, l) => ["mock", t, l], X = (t, l) => ["warn", t, l], N = (t, l) => ["", t, l];
+/* 줄마다 붙는 바로가기. [이름, 주소] — 주소가 "@"로 시작하면 앱 안 화면(data-act), 아니면 이 페이지 기준 상대 주소(새 탭).
+   서아쌤 자료는 index.html 과 같은 폴더의 두 HTML. 강의자료 차시 앵커 = #c0 ~ #c9. */
+const PLAN_RES = "";
+const SA = (n) => [`강의 ${String(n).padStart(2, "0")}`, `서아쌤_토익문법_강의자료.html#c${n}`];
+const SA_TOC = ["강의 목차", "서아쌤_토익문법_강의자료.html"];
+const SP = ["연습문제", "서아쌤_토익문법_연습문제.html"];
+const A_START = ["학습 시작", "@start"], A_MY = ["내 단어 등록", "@my"], A_CHK = ["○△✕ 노트", "@checks"], A_SET = ["설정", "@settings"], A_WRONG = ["오답 노트", "@wrong"], A_BROWSE = ["단어 전체 보기", "@browse"];
+/* 12.23 재시작판 (24일, 시험 01.16). 12.14판은 일정 관리/일별계획_백업_1214.md */
+const PLAN_DAYS = {
+  "2026-12-23": [N("15:30 시작 · 4시간 반 — 진단 두 개가 우선, 힘들면 서아쌤 00부터 빼기"), W("앱 점검 15분: 시험일 2027-01-16 · 범위 1~1200 · ○△✕ 켜기 · Gist 동기화", [A_SET]), M("LC 1회 진단 45분 + 채점 → 파트별 정답수 점수표"), M("RC 1회 진단 75분 (P5 10·P6 8·P7 57) + 채점 → 파트별 정답수 · 못 푼 수"), W("경선식 CH 3~7 입력 + ○△✕ (40분, 챕터 없는 단어는 먼저 묶기)", [A_MY, A_CHK]), G("서아쌤 00 전체지도 20분", [SA(0)])],
+  "2026-12-24": [W("경선식 CH 8~16", [A_MY, A_CHK]), G("01 명사·대명사 + 연습 1~10", [SA(1), SP]), LC_("파트1 정독·사진 묘사 표현 + 파트2 앞 절반 받아쓰기"), RC_("1회 파트7 이메일·공지 단일지문 3분/지문 + 근거 밑줄")],
+  "2026-12-25": [W("경선식 CH 17~25", [A_MY, A_CHK]), G("02 동사 수일치·태·시제 + 연습 11~20", [SA(2), SP]), LC_("파트2 응답 패턴(의문사/일반/부정/선택/간접) + 25문항 받아쓰기"), RC_("파트7 기사·문자 대화·광고 + 파트6 1세트 8분")],
+  "2026-12-26": [W("경선식 CH 26~34", [A_MY, A_CHK]), G("03 형용사·부사 (3-3 수량형용사 100% 암기) + 연습 21~31", [SA(3), SP]), LC_("파트3 선지 선독 훈련(질문 3개 10초) + 앞 7세트 복기·쉐도잉"), RC_("파트7 이중지문 2세트 (5분/세트)")],
+  "2026-12-27": [W("경선식 CH 35~43", [A_MY, A_CHK]), G("04 전치사·접속사·부사절 + 연습 32~42", [SA(4), SP]), LC_("파트3 뒤 6세트 + 시각정보·의도파악 모아 복기"), RC_("파트7 삼중지문 3세트")],
+  "2026-12-28": [W("경선식 CH 44~52", [A_MY, A_CHK]), G("05 명사절·관계대명사 + 연습 43~52", [SA(5), SP]), LC_("파트4 담화 유형(공지·전화·광고·방송) + 복기·쉐도잉"), RC_("파트5 30문항 10분 재고 다시 + 파트6 4세트")],
+  "2026-12-29": [W("경선식 CH 53~61", [A_MY, A_CHK]), G("06 접속부사 + 연습 53~62", [SA(6), SP]), LC_("1회 파트3·4 전체 다시 듣기 + 쉐도잉"), RC_("파트7 54문항 57분 통으로 → 못 푼 수")],
+  "2026-12-30": [W("경선식 CH 62~70", [A_MY, A_CHK]), G("07 to부정사·동명사·분사 + 연습 63~72", [SA(7), SP]), LC_("파트2 25문항 다시 + 파트4 쉐도잉"), RC_("파트7 이중·삼중 섞어 4세트")],
+  "2026-12-31": [W("경선식 CH 71~80", [A_MY, A_CHK]), G("08 분사구문·비교 + 연습 73~83", [SA(8), SP]), LC_("파트3 선독 속도 다시 (1회 전체)"), RC_("파트5·6 46문항 18분 재고 + 서아쌤 차시 붙이기")],
+  "2027-01-01": [W("경선식 CH 81~90 → 1회독 끝", [A_MY, A_CHK]), G("09 암기카드 + 백지 테스트 1", [SA(9), SA_TOC]), LC_("파트2 받아쓰기 30분"), RC_("파트7 단일지문 3세트 가볍게"), N("남는 시간엔 밀린 챕터·차시 갚기")],
+  "2027-01-02": [W("2회독 시작 · CH 1~11 채점만 (40분)", [A_CHK]), M("LC 2회 45분 → 1회와 파트별 비교"), M("RC 2회 75분 → 파트별 비교 · 못 푼 수"), X("LC 2회 + RC 2회 오답 전수 3시간"), X("확인 지점: CH 90 · 서아쌤 09 · 2회 점수. LC 75↓ 또는 RC 65↓면 남은 날을 약한 쪽으로")],
+  "2027-01-03": [W("2회독 CH 12~22", [A_CHK]), M("RC 4회 75분 + 채점 + 오답 전수 2시간 (파트5·6 → 서아쌤 차시)"), LC_("2회 파트2 받아쓰기 20분 + 파트3·4 쉐도잉 30분")],
+  "2027-01-04": [W("2회독 CH 23~33", [A_CHK]), M("LC 4회 45분 + 복기 2시간 (근거 밑줄 · 안 들린 이유 이름)"), RC_("4회 파트7 이중·삼중 2세트 (5분/세트)"), G("4회 파트5·6 틀린 것 + 암기카드", [SA_TOC])],
+  "2027-01-05": [W("2회독 CH 34~44", [A_CHK]), M("RC 5회 + 오답 전수"), LC_("4회 파트2 받아쓰기 + 쉐도잉")],
+  "2027-01-06": [W("2회독 CH 45~55", [A_CHK]), M("LC 5회 + 복기"), RC_("5회 파트7 이중·삼중 2세트"), G("5회 파트5·6 틀린 것 + 암기카드", [SA_TOC])],
+  "2027-01-07": [W("2회독 CH 56~66", [A_CHK]), X("오답 노트 총정리 2시간: 유형 이름별 개수 → 많은 순 10개"), X("약한 유형 1~3위 집중 3시간"), G("서아쌤 백지 테스트 2 + 파트5 오답 전체(1·2·4·5회) 1.5시간", [SA(9), SA_TOC])],
+  "2027-01-08": [X("예비일 — 밀린 것만 (최대 8시간)"), W("2회독 CH 67~78", [A_CHK]), N("밀린 게 없으면 4시간에서 끝, 쉬기 · 수험표에서 입실 시각 확인")],
+  "2027-01-09": [M("통 모의 1 · LC 8회 + RC 8회 · 시험과 같은 요일 · 수험표 시각으로 · 마킹까지"), X("채점 · 오답 전수 3시간"), W("2회독 CH 79~90 → 2회독 끝", [A_CHK])],
+  "2027-01-10": [X("약한 유형 1~5위 + 통 1 새 유형 3시간"), LC_("통 1 LC 틀린 세트 쉐도잉 1시간"), W("3회독 시작 · ✕만 CH 1~18", [A_CHK])],
+  "2027-01-11": [M("통 모의 2 · LC 9회 + RC 9회 · 수험표 시각으로"), X("채점 · 오답 3시간 → 통 1과 파트별 비교"), W("3회독 ✕만 CH 19~36", [A_CHK])],
+  "2027-01-12": [X("약한 유형 6~10위 + 통 2 새 유형 3시간"), LC_("통 2 LC 틀린 세트 쉐도잉 1시간"), W("3회독 ✕만 CH 37~54", [A_CHK])],
+  "2027-01-13": [M("통 모의 3 · LC 10회 + RC 10회 · 수험표 시각으로"), X("채점 · 오답 3시간"), W("3회독 ✕만 CH 55~72", [A_CHK])],
+  "2027-01-14": [X("통 1~3 틀린 문제 전부 다시 3시간"), X("틀린 유형 10개 카드 (이름 · 틀리는 이유 · 맞히는 법 한 줄) 1시간"), W("3회독 ✕만 CH 73~90 → 3회독 끝", [A_CHK]), W("빈출 1~1200 끝났는지 확인", [A_START]), N("6시간에서 끝")],
+  "2027-01-15": [LC_("시험 시각에 LC 2회 파트1·2만 다시 듣기 (귀 풀기) 30분"), G("유형 카드 10개", [SA(9)]), W("오후: 경선식 ✕ + 빈출 ✕ 목록 폰으로 1시간", [A_CHK, A_WRONG]), X("수험표 · 규정 신분증 · 연필 · 지우개 · 아날로그 시계 → 16시 끝 · 22시 전 취침")],
+  "2027-01-16": [M("📘 토익 · 수험표 시각에 맞춰 입실 · 파트5 10 · 파트6 8 · 파트7 57"), N("가는 길에 유형 카드 10개 + 빈출 ✕ 목록만")],
+};
+/* ===== 여기까지 ===== */
+
+/* 파이썬 (코딩테스트/토익기간_파이썬.md) */
+const PY = {"2026-12-24": "Day 1", "2026-12-25": "Day 2", "2026-12-26": "Day 3", "2026-12-27": "Day 4", "2026-12-28": "Day 5", "2026-12-29": "Day 6", "2026-12-30": "Day 7", "2026-12-31": "Day 8", "2027-01-01": "Day 9", "2027-01-02": "Day 10", "2027-01-03": "Day 11", "2027-01-04": "Day 12", "2027-01-05": "Day 13", "2027-01-06": "Day 14", "2027-01-07": "Day 15", "2027-01-09": "Day 16", "2027-01-10": "Day 17", "2027-01-11": "Day 18", "2027-01-12": "Day 19", "2027-01-13": "Day 20"};
+
+
+/* 파이썬 Day별 익힐 것 — 대략적인 묶음(정확한 Day 제목은 사이트가 기준) */
+const PY_TOPIC = [
+  [1, 2, "입출력 — 입력 받고 모양 맞춰 출력",
+    ["s = input()  # 한 줄을 문자열로", "a, b = map(int, input().split())  # '4 5' → 4, 5", "print(f\"a = {a}\")  # f-string", "print(s * 3)  # 문자열 반복"],
+    "input().split()과 map(int, ...)이 각각 뭘 하는지"],
+  [3, 5, "연산 · 조건문 — 계산하고 경우 나누기",
+    ["7 // 2 → 3 (몫),  7 % 2 → 1 (나머지)", "if n % 2 == 0: ... elif ...: ... else: ...", "a and b / a or b / not a", "x = '짝수' if n % 2 == 0 else '홀수'"],
+    "%로 홀짝·배수 판별하는 원리"],
+  [6, 8, "반복문 — 같은 일을 여러 번",
+    ["for i in range(1, n + 1):  # 1~n", "for x in arr:  # 리스트 원소 하나씩", "while n != 1: ...  # 조건이 참인 동안", "answer = []; answer.append(x)"],
+    "for range와 while은 언제 각각 쓰는지"],
+  [9, 12, "문자열 — 자르고 붙이고 뒤집기",
+    ["s[0], s[-1], s[1:4]  # 인덱싱·슬라이싱", "s[::-1]  # 뒤집기", "''.join(['a', 'b'])  # 리스트 → 문자열", "s.upper() / s.lower() / s.count('a') / s.replace('a', 'b')"],
+    "s[1:4]가 몇 번째부터 몇 번째까지인지"],
+  [13, 19, "리스트(배열) — 모으고 고르고 정렬",
+    ["arr[1:3], arr[::-1], len(arr)", "sum(arr), max(arr), min(arr), sorted(arr)", "[x * 2 for x in arr if x > 0]  # 컴프리헨션", "for i, x in enumerate(arr):  # 번호와 값 같이"],
+    "리스트 컴프리헨션을 for문으로 풀어서 말하기"],
+  [20, 25, "함수 · 메서드 활용 — 이미 있는 도구 쓰기",
+    ["def solution(arr): return ...", "s.split(), s.strip(), s.startswith('ab')", "for a, b in zip(arr1, arr2):", "d = {}; d[k] = d.get(k, 0) + 1  # 딕셔너리로 세기"],
+    "dict.get(k, 0)을 왜 쓰는지"],
+  [26, 30, "종합 · 2차원 리스트",
+    ["board = [[0] * n for _ in range(n)]", "for i in range(n):\n    for j in range(n):", "board[i][j]  # i행 j열", "[[0] * n] * n 은 왜 안 되는지 (같은 줄 복사)"],
+    "2차원 리스트를 만들 때 [[0]*n]*n 이 안 되는 이유"],
+];
+const pyTopic = n => PY_TOPIC.find(([a, z]) => n >= a && n <= z);
+
+/* 코딩 기초 트레이닝 — 사이트 목록 순서 그대로 (12.14 본인이 붙여 준 1~20번). Day n = 목록 5(n-1)+1 ~ 5n번.
+   [제목, 입력 → 출력, 힌트(답 아님)] — 21번부터는 목록을 받으면 채우기 */
+const PY_PROBS = [
+  ["문자열 출력하기", "HelloWorld! → HelloWorld!", "input()으로 받아서 그대로 print()"],
+  ["a와 b 출력하기", "4 5 → a = 4 / b = 5 (두 줄)", "input().split() → map(int, ...) → f\"a = {a}\""],
+  ["문자열 반복해서 출력하기", "string 5 → string을 5번 이어서", "둘로 나눠 숫자 쪽만 int, 그다음 문자열 * 숫자"],
+  ["대소문자 바꿔서 출력하기", "aBcDeFg → AbCdEfG", "대소문자를 서로 뒤집는 문자열 메서드가 있어요 (s.???())"],
+  ["특수문자 출력하기 ⚠️", "입력 없음 → !@#$%^&*(\\'\"<>?:;", "유일한 함정: 따옴표와 \\ 를 문자 그대로 찍는 법 (이스케이프)"],
+  ["덧셈식 출력하기", "4 5 → 4 + 5 = 9", "f-string 안에 {a + b}처럼 계산식도 넣을 수 있어요"],
+  ["문자열 붙여서 출력하기", "apple pen → applepen", "split()으로 두 개 받고 + 로 붙이기"],
+  ["문자열 돌리기", "abcde → 한 줄에 한 글자씩", "for c in s: 로 한 글자씩 print"],
+  ["홀짝 구분하기", "100 → 100 is even", "n % 2 가 0이면 짝수, 출력은 f-string"],
+  ["문자열 겹쳐쓰기", "my_string, overwrite_string, s", "여기부터 solution 함수형! 슬라이싱 my[:s] + over + my[s+len(over):]"],
+  ["문자열 섞기", "\"aaaaa\", \"bbbbb\" → \"ababababab\"", "for i in range(len(str1)): 로 한 글자씩 번갈아 붙이기 (zip도 가능)"],
+  ["문자 리스트를 문자열로 변환하기", "[\"a\",\"b\",\"c\"] → \"abc\"", "''.join(리스트)"],
+  ["문자열 곱하기", "\"string\", 3 → \"stringstringstring\"", "문자열 * 정수"],
+  ["더 크게 합치기", "9, 91 → 991 (991 vs 919 중 큰 것)", "str로 바꿔 붙이고 int로 다시 → max(두 경우)"],
+  ["두 수의 연산값 비교하기", "2, 91 → 364 (291 vs 2*2*91)", "붙인 수 int(str(a)+str(b)) 와 2*a*b 중 큰 것"],
+  ["n의 배수", "98, 2 → 1", "num % n == 0 이면 1, 아니면 0 (조건식 한 줄로도)"],
+  ["공배수", "60, 2, 3 → 1", "n의 배수 AND m의 배수 → and"],
+  ["홀짝에 따라 다른 값 반환하기", "7 → 16 (1+3+5+7) / 10 → 220", "range(시작, 끝, 2)로 홀수만·짝수만, 짝수일 땐 제곱해서 합"],
+  ["조건 문자열", "\"<\", \"=\", 20, 50 → 1", "ineq·eq 조합 4가지를 if로 나누기 (\"<\"+\"=\" 이면 n <= m)"],
+  ["flag에 따라 다른 값 반환하기", "-4, 7, true → 3", "flag가 True면 a + b, 아니면 a - b"],
+];
+const pyProbs = (n, k) => { const out = []; for (let d = n; d < n + k; d++) for (let i = 5 * (d - 1); i < 5 * d; i++) out.push([i + 1, PY_PROBS[i]]); return out; };
+const MORNING = [
+  ["09:00", "기상 — 바로 일어나서 이불 개기"],
+  ["", "물 한 컵"],
+  ["09:10", "스트레칭 5분 (발목 · 무릎 · 허벅지)"],
+  ["09:15", "공원 한 바퀴 🏃 (걸어도 OK, 돌고 오면 성공)", "run"],
+  ["09:45", "샤워"],
+  ["10:05", "아침 먹기"],
+  ["10:25", "폰 무음 · 책상 정리 · 아래 공부 목록 훑기"],
+];
+const NIGHT = [
+  ["21:00", "🐍 파이썬 30분 — 코딩 기초 트레이닝", "py"],
+  ["21:30", "자유 시간 (00:00까지)"],
+  ["00:00", "방 정리 5분 + 내일 운동복 꺼내 두기"],
+  ["00:15", "씻기"],
+  ["00:30", "폰 충전기에 꽂고 침대 밖에 두기 · 오늘 한 줄 쓰기"],
+  ["01:00", "취침"],
+];
+
+/* ===== 할 일마다: 걸리는 시간(분) + 하는 순서 [시작 분, 내용] ===== */
+const R = (m, ...steps) => ({ m, steps });
+function howTo(kind, t) {
+  let g;
+  if (/예비일/.test(t)) return R(0);
+  if (kind === "" ) return R(0);
+  if (/^확인 지점/.test(t)) return R(10, [0, "토익_오답노트.md 점수표 보고 체크"], [5, "LC 75 미만이나 RC 65 미만이면 Claude한테 점수 알려 주기 → 날짜표 조정"]);
+  if (/앱 점검/.test(t)) return R(15, [0, "앱 → 설정: 시험일 2027-01-16"], [5, "학습 범위 1~1200 · ○△✕ 회독 표시 켜기"], [10, "Gist 동기화 토큰 확인 (폰도 같은 토큰)"]);
+  if (/끝 단어 눌러 묶기/.test(t)) return R(15, [0, "내 단어 → '끝 단어 눌러 묶기'"], [3, "책 보면서 CH 3의 마지막 단어를 누르면 거기까지 CH 3 → CH 4… 반복"], [12, "챕터 없는 단어가 없으면 건너뛰기"]);
+
+  /* --- 모의 --- */
+  if (/^📘 토익/.test(t)) return R(0);
+  if (/^통 모의|^실전 리허설/.test(t)) return R(130,
+    [0, "10분 전: 연필 · 지우개 · 아날로그 시계 · 답 적을 종이 · 폰 끄기"],
+    [10, "LC 45분 — 멈추기 · 다시 듣기 금지, 파트3·4는 질문 먼저 읽기"],
+    [55, "바로 RC 75분 — 파트5 10분 → 파트6 8분 → 파트7 57분, 넘으면 찍고 넘어가기"],
+    [130, "펜 놓기 (채점은 점심 뒤)"]);
+  if ((g = t.match(/^LC (\d+)회 진단|^LC (\d+)회 45분 →/))) { const n = g[1] || g[2]; return R(60,
+    [0, `ETS LC ${n}회 펴기 · 음원 준비 · 폰 멀리`],
+    [2, "45분 통으로 — 멈추기 · 다시 듣기 금지. 파트3·4는 음성 나오기 전에 질문 3개 먼저 읽기"],
+    [47, "채점 → 파트별 정답수(P1 /6 · P2 /25 · P3 /39 · P4 /30)를 오답 노트 점수표에" + (n > 1 ? " · 1회와 비교" : "")],
+    [57, "틀린 번호에 표시만 (분석은 다음 날부터)"]); }
+  if ((g = t.match(/^RC (\d+)회 진단|^RC (\d+)회 75분 →/))) { const n = g[1] || g[2]; return R(90,
+    [0, `ETS RC ${n}회 · 타이머 75분: 파트5 10분 → 파트6 8분 → 파트7 57분`],
+    [0, "모르면 찍고 번호에 ? 표시, 시간 넘으면 다음 파트로"],
+    [75, "채점 → 파트별 정답수(P5 /30 · P6 /16 · P7 /54) + 못 푼 수를 점수표에"]); }
+  if ((g = t.match(/^RC (\d+)회/))) { const n = g[1]; return R(210,
+    [0, `ETS RC ${n}회 75분 (10 · 8 · 57)`],
+    [75, "채점 → 점수표"],
+    [90, "파트5·6 틀린 것 + 찍은 것: 정답 근거 한 줄 + 서아쌤 차시 번호 → 오답 노트"],
+    [150, "파트7 틀린 것: 근거 문장 찾아 밑줄 → '근거 못 찾음 / 패러프레이징 / 단어' 중 하나 → 모르는 단어는 앱 내 단어에 (출처 ETS)"]); }
+  if ((g = t.match(/^LC (\d+)회/))) { const n = g[1]; return R(165,
+    [0, `ETS LC ${n}회 45분 통으로`],
+    [45, "채점 → 점수표"],
+    [60, "틀린 것 + 찍은 것: 스크립트에서 정답 근거 문장 밑줄 → 안 들린 이유 이름(연음 / 패러프레이징 / 선지 못 읽음 / 어휘)"],
+    [120, "그 문장들 받아쓰기 → 스크립트 보며 0.5초 뒤 따라 말하기(쉐도잉) 3번"]); }
+  if (/채점 · 오답 전수 3시간|채점 · 오답 3시간|오답 전수 3시간/.test(t)) return R(180,
+    [0, "채점 → 점수표 (LC 파트별 · RC 파트별 · 못 푼 수)"],
+    [15, "LC 틀린 것: 스크립트 근거 밑줄 + 이유 이름 → 그 문장 받아쓰기"],
+    [75, "RC 파트5·6: 정답 근거 + 서아쌤 차시 번호"],
+    [120, "RC 파트7: 근거 문장 + 이유(근거 못 찾음 / 패러프레이징 / 단어)"],
+    [165, "지난 모의와 파트별 비교 → 오답 노트에 한 줄"]);
+  if (/짧은 복기/.test(t)) return R(60, [0, "채점 → 점수표"], [10, "목표는 점수보다 10·8·57을 지켰는지 — 못 지킨 파트 메모"], [30, "틀린 것 중 처음 틀린 유형만 오답 노트에"]);
+
+  /* --- 점검 · 오답 --- */
+  if (/약한 유형.*(3시간)/.test(t)) return R(180,
+    [0, "토익_오답노트.md에서 유형 이름별로 개수 세기 → 오늘 대상 유형 정하기"],
+    [15, "그 유형이 나온 문제를 지난 회차에서 전부 찾아 해설 가리고 다시 풀기"],
+    [120, "유형마다 '왜 틀리나 → 어떻게 맞히나' 한 줄"],
+    [140, "RC 문법 유형이면 서아쌤 그 차시 다시, LC면 그 세트 쉐도잉"]);
+  if (/약한 유형/.test(t)) return R(120, [0, "오답 노트에서 많이 나온 유형 2~3개 고르기"], [10, "지난 회차에서 그 유형 문제 모아 다시 풀기"], [100, "유형마다 한 줄 정리"]);
+  if (/오답 노트 총정리/.test(t)) return R(120, [0, "오답 노트 처음부터 훑으며 유형 이름별 개수 세기 (표로)"], [60, "많은 순 10개 뽑기"], [90, "유형마다 대표 문제 번호 1개씩 적기"]);
+  if (/유형 10개 카드/.test(t)) return R(60, [0, "카드 10장: 유형 이름 / 틀리는 이유 / 맞히는 법 한 줄 / 대표 문제 번호"]);
+  if (/틀린 문제 전부 다시/.test(t)) return R(180, [0, "통 1 틀린 것 해설 가리고 다시"], [60, "통 2"], [120, "통 3 → 또 틀린 것만 별표"]);
+  if (/수험표/.test(t)) return R(30, [0, "수험표 출력 · 규정 신분증 · 연필 2 · 지우개 · 아날로그 시계 가방에"], [15, "시험장 위치 · 가는 시간 확인"]);
+
+  /* --- 단어 --- */
+  if ((g = t.match(/^경선식 CH (\d+)~(\d+)/))) { const a = +g[1], b = +g[2], n = b - a + 1; return R(Math.min(80, Math.floor(n * 8 / 10) * 10),
+    [0, `경선식 책 CH ${a} 펴기 → 앱 '내 단어 등록' → 여러 개 붙여넣기`],
+    [0, `맨 위 줄에 'CH ${a}', 그 아래 한 줄에 '단어 / 뜻 / 연상'`],
+    [5, "한 챕터 다 쳤으면 '이 챕터만 학습' → 1(○) 2(△) 3(✕)"],
+    [5, "한 단어 30초 넘기지 않기 · 안 외워지면 ✕ 찍고 넘어가기"],
+    [10, `다음 챕터 반복 → CH ${b}까지 (챕터당 약 8분)`]); }
+  if (/2회독/.test(t)) return R(40, [0, "앱 대시보드 회독 카드 → (첫날만) '2회독 시작'"], [2, "○△✕ 노트 → 오늘 챕터 순서대로"], [2, "보자마자 1·2·3 채점만 — 다시 외우지 않기"]);
+  if (/3회독/.test(t)) return R(30, [0, "○△✕ 노트 → 오늘 챕터에서 ✕만"], [2, "뜻이 바로 안 나오면 연상 한 번 읽고 다시 ✕"]);
+  if (/빈출 1~1200 끝났는지/.test(t)) return R(30, [0, "앱 '학습 시작' → 남은 새 단어 0인지 확인, 남았으면 오늘 다"]);
+  if ((g = t.match(/빈출.*?(\d{4})~(\d{4})/))) return R(25, ...(/범위 전체/.test(t) ? [[0, "설정 → 학습 범위 '전체'로 (오늘 한 번만)"]] : []), [0, `단어 전체 보기 → ${g[1]}~${g[2]}위 눈으로 쭉`], [0, "처음 보는 단어에만 ✕ — 이게 시험 날 아침 목록"]);
+  if (/✕ 목록/.test(t)) return R(30, [0, "○△✕ 노트 ✕만 / 앱 오답 노트 → 폰으로 한 번 쭉"]);
+
+  /* --- 문법 · 파트5·6 --- */
+  if (/서아쌤 00/.test(t)) return R(20, [0, "강의 00 전체지도 — 파트5가 뭘 묻는지 큰 그림만 훑기"]);
+  if ((g = t.match(/^(0\d) .*연습 (\d+)~(\d+)/))) return R(90,
+    [0, `강의 ${g[1]} 읽기 — 예문은 소리 내어, 표는 손으로 한 번 쓰기`],
+    [45, "'파트5가 묻는 것 3가지'를 내 말로 한 줄씩"],
+    [55, `연습문제 ${g[2]}~${g[3]}번 (문제당 30초)`],
+    [75, "채점 → 틀린 건 강의에서 근거 찾아 한 줄"]);
+  if (/백지 테스트 1/.test(t)) return R(90, [0, "09 암기카드 30분"], [30, "백지 테스트: 빈 종이에 01~08 차시 핵심을 안 보고 적기"], [60, "강의 보며 빠진 것 빨간 펜으로"]);
+  if (/백지 테스트 2/.test(t)) return R(90, [0, "백지 테스트 2: 01~08 안 보고 적기 30분"], [30, "빠진 것 빨간 펜"], [45, "파트5 오답 전체(1·2·4·5회) 해설 가리고 다시"]);
+  if (/전 회차 오답 마지막|파트5 전 회차/.test(t)) return R(60, [0, "모든 회차 파트5·6 틀린 것 해설 가리고 마지막으로 다시"]);
+  if (/유형 카드 10개/.test(t)) return R(60, [0, "유형 카드 10장 읽기 → 각 카드 대표 문제 다시"], [40, "서아쌤 09 암기카드"]);
+  if (kind === "gram") return R(45, [0, "직전 RC 회차 파트5·6 틀린 것 해설 가리고 다시"], [25, "틀린 문제의 서아쌤 차시 암기카드 20분"]);
+
+  /* --- LC 훈련 --- */
+  if (kind === "lc") {
+    if (/파트1·2만 다시 듣기/.test(t)) return R(30, [0, "LC 2회 파트1·2만 틀어 놓고 귀 풀기 — 채점 안 함"]);
+    if (/파트2 받아쓰기 30분/.test(t)) return R(30, [0, "아무 회차 파트2 10문항: 질문만 받아쓰기 → 스크립트 확인"]);
+    if (/받아쓰기.*쉐도잉|받아쓰기 20분/.test(t)) return R(50, [0, "직전 LC 회차 파트2 10문항: 한 문항씩 듣고 질문 받아쓰기"], [20, "파트3·4 틀린 대화 2세트: 스크립트 보며 0.5초 뒤 따라 말하기"]);
+    if (/쉐도잉 1시간|틀린 세트 쉐도잉/.test(t)) return R(60, [0, "모의 LC 틀린 세트 골라 스크립트 정독"], [15, "한 문장씩 듣고 따라 말하기 → 막힘 없이 될 때까지"]);
+    if (/파트1/.test(t)) return R(120,
+      [0, "LC 1회 파트1 6문항 다시 듣기 → 스크립트 보며 오답 보기가 왜 틀렸나(동작 · 진행형 · 수동태)"],
+      [30, "사진 묘사 표현 노트: be being p.p. / has been p.p. / 자주 나오는 동사 20개"],
+      [50, "파트2 7~18번: 한 문항씩 듣고 질문 받아쓰기 → 스크립트 확인"],
+      [90, "파트2 질문 + 정답 따라 말하기"]);
+    if (/파트2 응답 패턴/.test(t)) return R(120,
+      [0, "파트2 응답 패턴 노트: 의문사 / 일반(Yes·No 생략) / 부정 / 선택 / 간접 응답('잘 모르겠다', '확인해 볼게')"],
+      [40, "LC 1회 파트2 25문항: 한 문항씩 듣고 질문 받아쓰기"],
+      [90, "틀린 것: 어느 패턴에서 틀렸나 표시 → 정답 문장 따라 말하기"]);
+    if (/파트3 선지 선독|파트3 선독/.test(t)) return R(120,
+      [0, "선독 연습: 대화 1세트의 질문 3개를 10초 안에 읽고 핵심어(누가/뭐/언제) 동그라미"],
+      [30, "LC 1회 파트3 앞 7세트를 선독하면서 다시 풀기"],
+      [70, "틀린 세트 스크립트에서 근거 밑줄 → 패러프레이징 표시"],
+      [100, "한 세트 골라 쉐도잉"]);
+    if (/파트3 뒤|시각정보/.test(t)) return R(120,
+      [0, "LC 1회 파트3 뒤 6세트 선독하며 다시"],
+      [40, "시각정보(표 · 그래프) 문항만 모아서: 표에서 뭘 볼지 먼저 정하고 듣기"],
+      [70, "의도파악('왜 ~라고 말하는가') 문항 모아서 앞뒤 문장 확인"],
+      [100, "틀린 세트 쉐도잉"]);
+    if (/파트4/.test(t)) return R(120,
+      [0, "담화 유형별 첫 문장 패턴 정리: 공지 · 전화 메시지 · 광고 · 방송 · 회의"],
+      [30, "LC 1회 파트4 전체 선독하며 다시"],
+      [80, "틀린 담화 스크립트 근거 밑줄 → 쉐도잉"]);
+    if (/파트3·4 전체 다시/.test(t)) return R(120, [0, "LC 1회 파트3·4 전체 선독하며 다시 풀기"], [70, "아직도 틀리는 세트만 스크립트 → 쉐도잉"]);
+    if (/파트2 25문항 다시/.test(t)) return R(120, [0, "LC 1회 파트2 25문항 다시 — 지난번 틀린 것 체크"], [50, "파트4 담화 2개 쉐도잉"]);
+    if (/선독 속도/.test(t)) return R(120, [0, "LC 1회 파트3 전체: 세트마다 질문 10초 선독 지키기"], [60, "파트4도 같은 방식"], [100, "선독 늦었던 세트 메모"]);
+    return R(60);
+  }
+  /* --- RC 훈련 --- */
+  if (kind === "rc") {
+    if (/단일지문 3세트 가볍게/.test(t)) return R(30, [0, "단일지문 3개 3분씩 — 감 유지용"]);
+    if (/이메일·공지|단일지문/.test(t)) return R(120,
+      [0, "RC 1회 파트7 단일지문: 지문마다 질문 먼저 훑기 → 타이머 3분"],
+      [60, "풀고 바로 답의 근거 문장에 밑줄"],
+      [80, "틀린 것: 근거 못 찾음 / 패러프레이징 / 단어 중 하나 → 오답 노트"],
+      [100, "모르는 단어 → 앱 내 단어에 (출처 ETS)"]);
+    if (/기사·문자/.test(t)) return R(120,
+      [0, "파트7 기사 · 문자 대화 · 광고 지문만 골라 3분/지문"],
+      [70, "문자 대화는 '의도파악' 문항 앞뒤 확인"],
+      [90, "파트6 1세트 8분 → 문장 삽입 근거 확인"]);
+    if (/파트5 30문항|파트5·6 46문항/.test(t)) return R(120,
+      [0, /46/.test(t) ? "RC 1회 파트5·6 46문항 18분 재고 다시" : "RC 1회 파트5 30문항 10분 재고 다시"],
+      [25, "틀린 것 + 찍은 것에 서아쌤 차시 번호"],
+      [60, "파트6 세트: 문장 삽입 · 접속부사 근거 확인"],
+      [100, "많이 틀린 차시 암기카드"]);
+    if (/54문항 57분/.test(t)) return R(120, [0, "RC 1회 파트7 54문항 57분 통으로"], [60, "못 푼 수 세기 → 시간 잡아먹은 지문 표시"], [80, "틀린 것 근거 밑줄 + 이유"]);
+    if (/이중·삼중 2세트/.test(t)) return R(60, [0, "직전 RC 회차 이중·삼중 2세트 다시 (5분/세트)"], [15, "두 지문을 연결해야 하는 문항 근거 2곳 밑줄"]);
+    if (/이중지문 2세트/.test(t)) return R(120, [0, "RC 1회 이중지문 2세트 5분/세트"], [15, "연계 문항: 근거 2곳(지문1 + 지문2) 밑줄"], [45, "남은 단일지문 3분/지문으로 계속"]);
+    if (/삼중지문 3세트/.test(t)) return R(120, [0, "RC 1회 삼중지문 3세트 (세트당 7분)"], [25, "연계 문항 근거 3곳 밑줄 → 어디서 시간 잡아먹었나 메모"], [70, "틀린 세트 한 번 더"]);
+    if (/섞어 4세트/.test(t)) return R(120, [0, "이중 2 + 삼중 2세트 섞어서 5~7분/세트"], [30, "근거 밑줄 + 틀린 이유"]);
+    return R(60);
+  }
+  return R(30);
+}
+
+/* ===== 그 날 공부 목록 → 시간표 ===== */
+const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function studyOf(k) {
+  const items = (PLAN_DAYS[k] || []).map(([kind, t, l]) => ({ kind, t, l: l || [], ...howTo(kind, t) }));
+  if (!items.length) return null;
+  const exam = items.some(x => /^📘 토익/.test(x.t)), spare = items.some(x => /예비일/.test(x.t));
+  let start = 10 * 60 + 30; const st = items.find(x => x.kind === "" && /(\d\d):(\d\d) 시작/.test(x.t));
+  if (st) { const g = st.t.match(/(\d\d):(\d\d) 시작/); start = +g[1] * 60 + +g[2]; }
+  const list = [];
+  const first = items.filter(x => x.kind === "mock" && /통 모의|리허설/.test(x.t));
+  first.forEach(x => list.push(x));
+  if (!exam && k !== DAY1) list.push({ kind: "word", t: "앱 복습 큐 (오늘 복습 차례 카드)", l: [["학습 시작", "@start"]], m: 30, steps: [[0, "앱 '학습 시작' → 복습 큐부터. 찍어 맞혔으면 ✕"], [0, "30분 넘으면 남은 건 저녁에"]] });
+  const hasBin = items.some(x => /빈출/.test(x.t));
+  items.forEach(x => { if (first.includes(x)) return; list.push(x); if (!hasBin && !exam && !spare && k <= "2027-01-13" && k !== DAY1 && /경선식|회독/.test(x.t)) list.push({ kind: "word", t: "빈출 1~1200 오늘 몫 (앱이 정한 만큼)", l: [["학습 시작", "@start"]], m: 30, steps: [[0, "앱 '학습 시작' → 새 단어 오늘 몫"], [0, "4지선다에서 찍어 맞혔으면 ✕"]] }); });
+  if (!exam && !spare && !list.some(x => /빈출/.test(x.t)) && k <= "2027-01-13" && k !== DAY1) list.push({ kind: "word", t: "빈출 1~1200 오늘 몫 (앱이 정한 만큼)", l: [["학습 시작", "@start"]], m: 30, steps: [[0, "앱 '학습 시작' → 새 단어 오늘 몫"]] });
+  if (!exam && k <= "2027-01-14") list.push({ kind: "warn", t: "오답 노트 30분 — 오늘 틀린 문제마다 유형 이름", l: [], m: 30, steps: [[0, "토익_오답노트.md에 '날짜 · 회차 · 파트 #번호 · 유형 이름 · 한 줄'"]] });
+  // 시각 붙이기 + 점심 · 저녁 끼우기
+  let cur = start, lunch = start >= 12 * 60, dinner = false; const out = [];
+  for (const x of list) {
+    if (!lunch && x.m && (cur >= 12 * 60 + 20 || (cur >= 11 * 60 + 50 && cur + x.m > 13 * 60 + 30))) { out.push({ meal: `${hm(cur)} 점심 + 밖에서 10분 걷기 (1시간)` }); cur += 60; lunch = true; }
+    if (!dinner && x.m && (cur >= 18 * 60 + 50 || (cur >= 18 * 60 && cur + x.m > 19 * 60 + 30))) { out.push({ meal: `${hm(cur)} 저녁 (1시간)` }); cur += 60; dinner = true; }
+    out.push({ ...x, a: x.m ? cur : null, z: x.m ? cur + x.m : null });
+    cur += x.m;
+    if (x.m >= 150) { out.push({ meal: `${hm(cur)} 쉬기 15분` }); cur += 15; }
+  }
+  return { out, end: cur };
+}
+
+const pad = n => String(n).padStart(2, "0");
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return key(d); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LABEL = { word: "단어", gram: "문법", lc: "LC", rc: "RC", mock: "모의", warn: "점검" };
+let db = {}; try { db = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+let cur = key(new Date());
+const ran = k => !!(db[k] && db[k].c && db[k].c.run);
+function links(ls) {
+  return ls.map(([lb, to]) => `<a class="pl" target="_blank" rel="noopener" href="${to[0] === "@" ? APP : APP + encodeURI(to)}">${esc(lb)} ↗</a>`).join("");
+}
+/* 접기 상태: 할 일별(날짜마다) · 칸별(공통). 저장 안 된 건 기본값 = 지금 할 것만 펼침 */
+const UIKEY = KEY + "-ui";
+let ui = { d: {}, sec: {} }; try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY) || "{}")); } catch (e) {}
+const saveUi = () => { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) {} };
+
+function pyRow(n) {
+  const f = `week01/day${String(n).padStart(2, "0")}.py`, tp = pyTopic(n);
+  const ps = [
+    [0, `위 '문제 목록 ↗' 열기 (정렬 바꾸지 말기 — 번호가 그 순서 기준) → 아래 '오늘 문제' 순서대로`],
+    ...(n === 1 ? [[2, "처음이니까 코딩테스트/cheatsheet/01-python-basics.md 10분 훑기 · week01/day01.py에 예전에 정리한 Day 1 풀이 있음 (보고 이해 → 직접 쳐서 제출)"]] : [[2, `오늘 익힐 것 (대략): ${tp[2]} — 아래 '문법 미리 보기'`]]),
+    [n === 1 ? 12 : 5, "한 문제씩 → 직접 쳐서 제출 (언어 Python3). 💡 힌트는 막혔을 때만 눌러서 보기"],
+    [n === 1 ? 12 : 5, "5분 넘게 막히면 '다른 사람의 풀이' → 창 닫고 안 보고 다시 쳐 보기"],
+    [25, `코딩테스트/${f}에 풀이 저장 + 새로 배운 문법 주석 한 줄`],
+    [28, `말로 설명해 보기: ${tp[4]}`],
+    [30, "덜 끝나도 멈추기 (남은 건 예비일에)"],
+  ];
+  const cnt = /~/.test(PY[cur]) ? 2 : 1;
+  const plist = `<div class="probs"><div class="ph">오늘 문제 — 사이트 목록 ${5 * (n - 1) + 1}~${5 * (n + cnt - 1)}번 (위에서부터 순서대로)</div>${pyProbs(n, cnt).map(([no, p]) => p
+    ? `<details class="pz"><summary><b>${no}. ${esc(p[0])}</b><span class="io">${esc(p[1])}</span></summary><div class="hint">💡 ${esc(p[2])}</div></details>`
+    : `<div class="pr"><b>${no}번</b><span class="io">제목은 사이트 목록에서</span></div>`).join("")}</div>`;
+  const code = `<details class="cd"><summary>문법 미리 보기 — ${esc(tp[2])}</summary><pre class="code">${esc(tp[3].join("\n"))}</pre></details>`;
+  return {
+    id: "py", t: "21:00~21:30", a: 21 * 60, z: 21 * 60 + 30,
+    body: `<span class="k py">파이썬</span>코딩 기초 트레이닝 <b>${esc(PY[cur])}</b><a class="pl" target="_blank" rel="noopener" href="https://school.programmers.co.kr/learn/challenges?order=recent&amp;levels=0&amp;languages=python3&amp;page=1&amp;partIds=44139">문제 목록 ↗</a>`,
+    extra: `<ol class="st">${ps.map(([o, s]) => `<li><span class="tt">${hm(21 * 60 + o)}</span>${esc(s)}</li>`).join("")}</ol>`,
+    post: plist + code,  // 하는 순서 → 오늘 문제 → 문법 미리 보기 (문제는 접어도 보이게)
+  };
+}
+
+function render() {
+  const d = fromKey(cur), day = db[cur] || { c: {}, n: {} };
+  const left = Math.round((fromKey(EXAM) - d) / 864e5);
+  document.getElementById("meta").textContent =
+    `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})` + (left > 0 ? ` · 토익 D-${left}` : left === 0 ? " · 토익 D-DAY" : "");
+  const isToday = cur === key(new Date()); const nowM = new Date().getHours() * 60 + new Date().getMinutes();
+
+  /* 1) 칸과 줄 모델 만들기 */
+  const secs = [];
+  secs.push({ s: "morning", title: "🌅 아침", cls: "r", rows: MORNING.map(([t, x, tag], i) => ({ id: tag === "run" ? "run" : "m" + i, t, body: esc(x), cls: tag || "" })) });
+  const S = studyOf(cur), study = [];
+  if (!S) study.push({ note: "이 날은 토익 일정이 없어요." });
+  else S.out.forEach((x, i) => {
+    if (x.meal) return study.push({ meal: x.meal });
+    if (!x.m && !x.steps.length) return study.push({ note: "📌 " + x.t });
+    study.push({ id: "s" + i, t: x.a != null ? `${hm(x.a)}~${hm(x.z)}` : "", a: x.a, z: x.z,
+      body: `<span class="k ${x.kind}">${LABEL[x.kind] || "메모"}</span>${esc(x.t)}${links(x.l)}`,
+      extra: x.steps.length ? `<ol class="st">${x.steps.map(([o, s]) => `<li><span class="tt">${hm(x.a + o)}</span>${esc(s)}</li>`).join("")}</ol>` : "" });
+  });
+  if (S && S.end > 21 * 60) study.push({ note: `⚠️ 오늘은 ${hm(S.end)}에 끝나는 양이에요. 파이썬은 그 뒤 30분.` });
+  secs.push({ s: "toeic", title: "📘 토익 — 오늘 할 일", rows: study });
+  if (PY[cur]) secs.push({ s: "py", title: "🐍 파이썬 — 오늘 문제", cls: "pysec", rows: [pyRow(parseInt(PY[cur].match(/\d+/)[0], 10))] });
+  secs.push({ s: "night", title: "🌙 저녁", cls: "r", rows: NIGHT.filter(([, , tag]) => tag !== "py").map(([t, x], i) => ({ id: "n" + i, t, body: esc(x) })) });
+
+  /* 2) 기본으로 펼칠 줄 = 지금 시각 줄, 없으면 아직 안 한 첫 할 일 */
+  const tasks = secs.flatMap(s => s.rows).filter(r => r.id && r.extra);
+  let auto = isToday ? tasks.find(r => r.a != null && nowM >= r.a && nowM < r.z) : null;
+  if (!auto) auto = tasks.find(r => !day.c[r.id]);
+  const dui = ui.d[cur] || {};
+  const isOpen = r => (r.id in dui ? dui[r.id] : r === auto);
+
+  /* 3) 그리기 */
+  let html = `<div class="bar2"><button class="tg" data-all="1">모두 펼치기</button><button class="tg" data-all="0">모두 접기</button><span class="hintx">▸ 누르면 펼쳐져요</span></div>`, ids = [];
+  for (const sc of secs) {
+    const sOpen = ui.sec[sc.s] !== false;
+    const doneN = sc.rows.filter(r => r.id && day.c[r.id]).length, allN = sc.rows.filter(r => r.id).length;
+    html += `<section class="${sc.cls || ""}"><details class="sec" data-s="${sc.s}" ${sOpen ? "open" : ""}><summary><h2><span>${sc.title}</span><em>${doneN}/${allN}</em></h2></summary>`;
+    for (const r of sc.rows) {
+      if (r.meal) { html += `<div class="meal">${esc(r.meal)}</div>`; continue; }
+      if (r.note) { html += `<div class="note">${esc(r.note)}</div>`; continue; }
+      ids.push(r.id);
+      const on = !!day.c[r.id], now = isToday && r.a != null && nowM >= r.a && nowM < r.z;
+      html += `<div class="row ${on ? "on" : ""} ${r.cls || ""} ${now ? "now" : ""}"><label><input type="checkbox" data-i="${r.id}" ${on ? "checked" : ""}><span class="t">${r.t}</span><span class="x">${r.body}</span></label>`
+        + (r.extra ? `<details class="more" data-d="${r.id}" ${isOpen(r) ? "open" : ""}><summary>하는 순서</summary>${r.extra}</details>` : "")
+        + (r.post || "")
+        + `</div>`;
+    }
+    html += `</details></section>`;
+  }
+  document.getElementById("list").innerHTML = html;
+  const done = ids.filter(i => day.c[i]).length;
+  document.getElementById("bar").style.width = `${(done / ids.length) * 100}%`;
+  let streak = 0, k = ran(cur) ? cur : addDays(cur, -1);
+  while (ran(k)) { streak++; k = addDays(k, -1); }
+  let week = "";
+  for (let i = 6; i >= 0; i--) { const w = addDays(cur, -i); week += `<span class="${ran(w) ? "y" : ""}">${fromKey(w).getDate()}</span>`; }
+  document.getElementById("stats").innerHTML =
+    `<div class="stat">오늘 <b>${done}</b> / ${ids.length}</div><div class="stat">🏃 연속 <b>${streak}</b>일</div><div class="stat week">${week}</div>`;
+  document.querySelectorAll("textarea").forEach(ta => ta.value = (day.n && day.n[ta.dataset.k]) || "");
+}
+const listEl = document.getElementById("list");
+listEl.addEventListener("change", e => {
+  const i = e.target.dataset.i; if (i == null) return;
+  db[cur] = db[cur] || { c: {}, n: {} }; db[cur].c[i] = e.target.checked; save();
+  if (e.target.checked && ui.d[cur]) delete ui.d[cur][i];  // 끝낸 줄은 기본(접힘)으로
+  saveUi(); render();
+});
+listEl.addEventListener("click", e => {
+  const all = e.target.closest("[data-all]");
+  if (all) {
+    const open = all.dataset.all === "1";
+    ui.d[cur] = ui.d[cur] || {};
+    listEl.querySelectorAll("details.more").forEach(el => { ui.d[cur][el.dataset.d] = open; });
+    listEl.querySelectorAll("details.sec").forEach(el => { ui.sec[el.dataset.s] = true; });
+    saveUi(); render(); return;
+  }
+  const sm = e.target.closest("summary"); if (!sm) return;
+  const dt = sm.parentElement;
+  if (dt.matches("details.more")) { ui.d[cur] = ui.d[cur] || {}; ui.d[cur][dt.dataset.d] = !dt.open; saveUi(); }
+  else if (dt.matches("details.sec")) { ui.sec[dt.dataset.s] = !dt.open; saveUi(); }
+});
+document.querySelectorAll("textarea").forEach(ta => ta.addEventListener("input", () => {
+  db[cur] = db[cur] || { c: {}, n: {} }; db[cur].n = db[cur].n || {}; db[cur].n[ta.dataset.k] = ta.value; save();
+}));
+document.getElementById("prev").onclick = () => { cur = addDays(cur, -1); render(); };
+document.getElementById("next").onclick = () => { cur = addDays(cur, 1); render(); };
+document.getElementById("today").onclick = () => { cur = key(new Date()); render(); };
+setInterval(() => { if (cur === key(new Date()) && !document.activeElement.matches("textarea")) render(); }, 5 * 60 * 1000);
+render();
+</script>
+</body>
+</html>
