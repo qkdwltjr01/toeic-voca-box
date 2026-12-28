@@ -2559,6 +2559,7 @@ function viewMy() {
   chIndex = [];
 
   const noCh = ids.filter(id => !String(S.custom[id].ch || "").trim());
+  const allInfo = chapAllInfo();
 
   return `
   <div class="topbar"><div class="topbar-in">
@@ -2573,6 +2574,7 @@ function viewMy() {
       누르면 거기까지 한 챕터로 묶입니다. 챕터마다 단어 수가 달라도 됩니다.
       <div class="link-row" style="margin-top:8px">
         <button class="sbtn primary" data-act="chapPick">끝 단어 눌러 묶기</button>
+        ${allInfo ? `<button class="sbtn primary" data-act="chapAll">${allInfo.n}개 전부 CH ${allInfo.ch}로</button>` : ""}
         <button class="sbtn" data-act="openChap">개수로 자르기</button>
       </div>
       <span class="field-d" style="display:block;margin-top:6px">또는 <b>여러 개 붙여넣기</b>로 같은 단어를 <b>CH 머리줄과 함께</b> 다시 넣어도 됩니다.
@@ -2595,6 +2597,7 @@ function viewMy() {
           const L = chapPick.last;
           return `<div class="ch-pickbar" id="ch-pick-top">
             <b>CH ${chapPick.next} 묶는 중</b><span><b>${esc(S.custom[g.ids[0]].word)}</b>부터 … 이 챕터의 <b>마지막 단어</b>를 누르세요</span>
+            <button class="sbtn" data-act="chapAll" style="margin-left:auto">남은 ${g.ids.length}개 전부 CH ${chapPick.next}로</button>
             ${L ? `<span class="ch-last">✓ CH ${L.ch} = ${esc(S.custom[L.ids[0]].word)} … ${esc(S.custom[L.ids[L.ids.length - 1]].word)} (${L.ids.length}개)</span>` : ""}
           </div>
           ${g.ids.map((id, i) => chapPickItem(id, i, chapPick.next)).join("")}`;
@@ -2790,6 +2793,20 @@ function chapPickEnd(id) {
   ids.forEach((x, i) => { S.custom[x].ch = String(p.next); S.custom[x].ts = now + i; });   // ts 갱신: 다른 기기와 합칠 때 이쪽이 이긴다
   p.last = { ch: p.next, ids }; p.undo.push(p.last); p.next += 1;
   saveState(); buildIndex(); render(); chapPickScroll();
+}
+/* 남은 챕터 없는 단어를 전부 다음 번호 한 챕터로. 한 챕터 분량만 넣어 둔 경우 끝 단어까지 내려갈 필요가 없다.
+   묶기 모드로 들어가서 처리하므로 되돌리기가 그대로 된다. */
+function chapAllInfo() {
+  const src = chapPick ? chapPick.src : (S.custom[customOrder().find(id => !String(S.custom[id].ch || "").trim())] || {}).src;
+  if (src == null) return null;
+  const n = chapPool(src).length;
+  return n ? { src, n, ch: chapPick ? chapPick.next : nextChapNo(src) } : null;
+}
+function chapPickAll() {
+  const a = chapAllInfo(); if (!a) return;
+  if (!chapPick) { chapPick = { src: a.src, next: a.ch, undo: [], last: null }; openItem = null; sheet = null; }
+  const pool = chapPool(a.src);
+  chapPickEnd(pool[pool.length - 1]);
 }
 function chapPickUndo() {
   const p = chapPick; if (!p || !p.undo.length) return;
@@ -3569,6 +3586,7 @@ app.addEventListener("click", (ev) => {
     case "openBulk": bulkPreview = null; sheet = "bulk"; render(); break;
     case "openChap": initChapDraft(); sheet = "chap"; render(); break;
     case "chapPick": chapPickStart(); break;
+    case "chapAll": chapPickAll(); break;
     case "chapUndo": chapPickUndo(); break;
     case "chapDone": chapPick = null; render(); break;
     case "chapApply": doChapApply(); break;
