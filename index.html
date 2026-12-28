@@ -2602,10 +2602,11 @@ function viewMy() {
           </div>
           ${g.ids.map((id, i) => chapPickItem(id, i, chapPick.next)).join("")}`;
         }
-        return `${hasCh ? `<div class="ch-head">
+        return `${hasCh || !g.ch ? `<div class="ch-head">
           <span class="ch-name">${esc(chLabel(g.ch))}</span>
           <span class="ch-n">${g.ids.length}개</span>
-          <button class="ch-go" data-chgo="${k}">이 챕터만 학습</button>
+          ${!g.ch && !chapPick ? `<button class="ch-go" data-chall="${k}" style="border-color:var(--accent);color:var(--accent);font-weight:700">전부 CH ${nextChapNo(src)}로 묶기</button>` : ""}
+          <button class="ch-go" data-chgo="${k}"${!g.ch && !chapPick ? ` style="margin-left:0"` : ""}>이 챕터만 학습</button>
         </div>` : ""}
         ${g.ids.map(id => myItem(id)).join("")}`;
       }).join("")}`;
@@ -2802,7 +2803,8 @@ function chapAllInfo() {
   const n = chapPool(src).length;
   return n ? { src, n, ch: chapPick ? chapPick.next : nextChapNo(src) } : null;
 }
-function chapPickAll() {
+function chapPickAll(src) {
+  if (src != null && !chapPick) chapPick = { src, next: nextChapNo(src), undo: [], last: null };
   const a = chapAllInfo(); if (!a) return;
   if (!chapPick) { chapPick = { src: a.src, next: a.ch, undo: [], last: null }; openItem = null; sheet = null; }
   const pool = chapPool(a.src);
@@ -3451,6 +3453,8 @@ app.addEventListener("click", (ev) => {
   const chend = t.closest("[data-chend]");
   if (chend) { ev.stopPropagation(); chapPickEnd(chend.dataset.chend); return; }
 
+  const chall = t.closest("[data-chall]");
+  if (chall) { ev.stopPropagation(); const g = chIndex[+chall.dataset.chall]; if (g) { openItem = null; sheet = null; chapPickAll(g.src); } return; }
   const chgo = t.closest("[data-chgo]");
   if (chgo) {
     ev.stopPropagation();
@@ -3586,7 +3590,7 @@ app.addEventListener("click", (ev) => {
     case "openBulk": bulkPreview = null; sheet = "bulk"; render(); break;
     case "openChap": initChapDraft(); sheet = "chap"; render(); break;
     case "chapPick": chapPickStart(); break;
-    case "chapAll": chapPickAll(); break;
+    case "chapAll": chapPickAll(null); break;
     case "chapUndo": chapPickUndo(); break;
     case "chapDone": chapPick = null; render(); break;
     case "chapApply": doChapApply(); break;
